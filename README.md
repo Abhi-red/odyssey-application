@@ -2,18 +2,13 @@
 
 [GitHub repository](https://github.com/Abhi-red/odyssey-application)
 
-Restaurant ordering backend and AI operations assistant assignment. This checkout
-currently provides the stack and local infrastructure only. Business endpoints,
-restaurant migrations/seeds, operator workflows, and real-model demos are pending.
-
-## Prerequisites
-
-- Node.js 24.16 or newer within the Node 24 line.
-- pnpm 11.25 (`packageManager` pins the tool version).
-- Docker Desktop with the Linux engine running and Docker Compose.
-- Git for version control. No Cloudflare account is needed for local development.
+A configurable restaurant ordering backend with a minimal operator panel. The
+ordering system is implemented; the AI operations assistant is the next phase.
 
 ## Install and run
+
+Prerequisites: Node.js 24.16+ within Node 24, pnpm 11.25, Git, and Docker Desktop
+with its Linux engine running. Local use needs no Cloudflare account or model key.
 
 ```powershell
 pnpm install --frozen-lockfile
@@ -21,66 +16,92 @@ pnpm setup:local
 pnpm dev
 ```
 
-`setup:local` preserves existing environment files, copies missing examples, starts
-PostgreSQL services, checks both database connections, and generates the OpenAPI
-contract and Orval client. It does not create business data yet. Development API:
-http://localhost:8787; panel: http://localhost:5173. Run from the repository root.
+Open http://localhost:5173. The API runs at http://localhost:8787 and publishes
+its contract at http://localhost:8787/openapi.json.
 
-The API exposes `/health`, `/health/database`, and its OpenAPI document. The panel
-uses the generated client to display API readiness. Database readiness performs a
-real PostgreSQL query through the Worker runtime and returns no credentials.
+`setup:local` creates missing environment files, starts the two PostgreSQL services,
+checks connectivity, applies Drizzle migrations, seeds two restaurants with menus,
+customers and historical orders, and generates the OpenAPI contract and Orval
+client. Repeating setup preserves existing operator changes and orders.
 
-Development PostgreSQL binds to `127.0.0.1:54329`, database `odyssey`. Test PostgreSQL
-binds separately to `127.0.0.1:54330`, database `odyssey_test`, with temporary storage.
-Both use public local-only example credentials. No native PostgreSQL installation
-or separate `psql` installation is needed; `docker compose exec postgres psql ...`
-can access the bundled client. Development data persists in a Docker volume.
+The panel supports editing all ten ordering settings, creating/updating menu items,
+reviewing quotes, submitting orders, and inspecting order snapshots/history and
+valid lifecycle actions. Use the demo restaurant selector to switch bearer tokens.
+Additional customer/menu operations are documented as API examples.
+
+## Demo credentials
+
+| Restaurant      | Demo bearer token     | Starting configuration                                           |
+| --------------- | --------------------- | ---------------------------------------------------------------- |
+| Odyssey Kitchen | `demo-restaurant-one` | Europe/Berlin; pickup and delivery; manual acceptance            |
+| Harbour Bowl    | `demo-restaurant-two` | America/New_York; pickup enabled, delivery disabled; auto-accept |
+
+These are public local demo tokens. Each token maps server-side to one restaurant;
+request IDs never grant access to another restaurant. The demo observes real local
+opening hours, so quote creation may be rejected at the current time. Change hours
+and preparation time through Settings to explore eligibility.
 
 ## Commands
 
 ```powershell
-pnpm stack:check           # Tool/dependency checks; prints no credential values
-pnpm db:check         # Real connections to development and test PostgreSQL
-pnpm api:generate     # Hono/Zod OpenAPI export -> Orval fetch client
+pnpm stack:check      # Installed tools and dependency resolution
+pnpm db:check         # Verify development/test PostgreSQL connections
+pnpm db:generate      # Generate a migration after changing Drizzle models
+pnpm db:migrate       # Apply development database migrations
+pnpm db:seed          # Repeatable, non-resetting demo seed
+pnpm api:generate     # Export OpenAPI and regenerate the Orval client
 pnpm typecheck
 pnpm lint
 pnpm format:check
-pnpm test             # Current coverage is infrastructure only
+pnpm test             # Real PostgreSQL ordering + infrastructure tests
 pnpm build            # Worker dry-run bundle and Vite production build
-pnpm check            # Combined checks; PostgreSQL must be running
-pnpm browser:install  # Chromium, stored under ignored .cache/ms-playwright
-pnpm smoke            # With pnpm dev running: browser -> API -> PostgreSQL check
-pnpm db:stop          # Stop this project's containers, preserving dev data
+pnpm check            # Types, lint, formatting, tests, builds
+pnpm browser:install  # Download Chromium into ignored workspace cache
+pnpm test:browser     # Isolated Worker + panel + PostgreSQL browser test
+pnpm smoke            # Readiness smoke check with pnpm dev running
+pnpm db:stop          # Stop project containers, preserving development data
 ```
 
-Drizzle Kit is installed and configured; `db:generate` and `db:migrate` will be used
-after business tables and migrations exist. The development database URL comes
-from the root `.env`; migrations must never target the test database accidentally.
-The setup integration test refuses any URL except the dedicated local test service.
+Run commands from the repository root. Ordinary tests use no model credentials.
+`pnpm test:browser` starts its own Worker on 8788 and Vite on 5174 and stops them
+afterward; neither port may already be in use. Run it after `pnpm test`, since both
+use the same dedicated test database. Browser fixtures change only that database.
 
-The GitHub Actions workflow runs setup, generated-contract drift checks and the
-combined checks on pushes and pull requests. It is configured here; no remote CI
-run has been triggered or verified yet.
+The GitHub Actions workflow runs setup, contract-drift checks, the combined checks,
+and the browser workflow on pushes and pull requests. Local check results and
+remote CI status are separate evidence.
 
-## Environment and AI access
+## Database and environment
 
-Root `.env` is used by database commands; `apps/api/.dev.vars` supplies local Worker
-bindings. Example files contain public local-only credentials and blank API keys.
-Actual environment files, dependencies, browser binaries and build output are ignored.
+Development PostgreSQL binds to `127.0.0.1:54329`, database `odyssey`, with a persistent
+Docker volume. Tests use separate `127.0.0.1:54330`, database `odyssey_test`, with
+volatile storage. PostgreSQL and psql run in Docker; no native install is required.
+Tests refuse the development database and use committed fixtures with an injected
+clock, including separate sessions for concurrent operations.
 
-AI SDK and the OpenAI provider are installed. A real-model run will additionally
-need your OpenAI account/API key and an accessible model. No key is needed to install,
-build, or run ordinary tests. Real-model integration and its evaluation command are
-not implemented yet. Never commit an API key or paste one into project documentation.
+Root `.env` configures database scripts; `apps/api/.dev.vars` configures the local
+Worker. `.env.example` and `.dev.vars.example` contain public local credentials.
+Actual environment files, browser binaries, dependencies and builds are ignored.
+Browser tests generate an ignored `.dev.vars.smoke` bound only to the test database.
 
-## Repository layout and process
+AI SDK and the OpenAI provider are installed, but assistant orchestration, explicit
+operator-confirmation workflows, model evaluation and sanitized traces remain
+unimplemented. Real-model runs will need an OpenAI key in local environment files;
+never commit it.
 
-- `apps/api`: Hono on Cloudflare Workers, Wrangler and OpenAPI export.
-- `apps/web`: React, Vite, Mantine and TanStack Query.
-- `packages/db`: PostgreSQL/pg, Drizzle, drizzle-zod and Drizzle Kit.
-- `packages/domain`: shared business-rule home and injectable clock interface.
-- `packages/api-client`: generated OpenAPI contract and Orval client.
-- `tests`: isolated real PostgreSQL infrastructure verification.
+## Architecture and policies
 
-See `AGENTS.md` for team ownership and the documents in `docs/` for plans, audits,
-and requirement evidence. Infrastructure tests do not certify ordering or AI behavior.
+Drizzle models originate in `packages/db`. The `packages/domain` ordering service
+owns validation, eligibility, pricing, snapshots, idempotency and lifecycle rules;
+HTTP routes call it with restaurant scope derived from authentication. Future
+assistant tools will call the same service. Node-only migrations/seeds are exported
+separately from the Worker-safe database entry point.
+
+All writes serialize on their restaurant row inside PostgreSQL transactions.
+Settings, menu and order actions also require observed versions, returning 409 on
+stale state. Order/history reads use a consistent snapshot. This favors a clear,
+reliable assignment implementation over maximum per-restaurant write throughput.
+
+See [ordering policies](docs/ordering-policy.md), [API examples](docs/ordering-api-examples.md),
+[engineering note](docs/engineering-note.md), and [requirements evidence](docs/requirements-matrix.md).
+Team roles and review gates are recorded in [AGENTS.md](AGENTS.md).

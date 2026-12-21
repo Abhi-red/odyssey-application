@@ -39,7 +39,7 @@ rather than globally; their versions are pinned in manifests and `pnpm-lock.yaml
 Relevant type packages, React lint plugins and tsx are installed too. Use
 `pnpm stack:check` to check dependency resolution and computer tools again.
 
-## Observed verification
+## Observed setup-baseline verification
 
 - `pnpm install`: passed, all six workspace projects installed.
 - `pnpm install --frozen-lockfile --offline`: passed using the pinned lockfile.
@@ -68,6 +68,6 @@ GitHub Actions configuration exists; a remote workflow has not been executed.
 Hyperdrive is optional for future cloud deployment and is not needed for this
 local setup. No Cloudflare account or deployment was used.
 
-Business tables, migrations, deterministic restaurant seeds, ordering rules,
-operator workflows, assistant orchestration and model traces remain future work.
-The single infrastructure test does not establish business requirement coverage.
+Since that setup baseline, business tables, migrations, deterministic restaurant seeds and ordering rules have been implemented; final ordering verification is tracked in the requirements matrix. Assistant
+orchestration, chat/confirmation workflows and model traces remain future work.
+The baseline single infrastructure test does not establish business requirement coverage; the new ordering suite is audited separately.
