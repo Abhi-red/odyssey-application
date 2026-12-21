@@ -1,0 +1,49 @@
+{
+  "name": "odyssey",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.16.0 <25",
+    "pnpm": ">=11 <12"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @odyssey/api --filter @odyssey/web dev",
+    "dev:api": "pnpm --filter @odyssey/api dev",
+    "dev:web": "pnpm --filter @odyssey/web dev",
+    "db:up": "docker compose up -d --wait",
+    "db:stop": "docker compose stop",
+    "db:check": "pnpm --filter @odyssey/db check",
+    "db:generate": "pnpm --filter @odyssey/db generate",
+    "db:migrate": "pnpm --filter @odyssey/db migrate",
+    "api:generate": "pnpm --filter @odyssey/api openapi && pnpm --filter @odyssey/api-client generate && prettier --write packages/api-client/openapi.json",
+    "typecheck": "tsc --noEmit && pnpm -r --if-present typecheck",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "build": "pnpm -r --if-present build",
+    "test": "vitest run",
+    "test:setup": "vitest run tests/setup.integration.test.ts",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build",
+    "browser:install": "node scripts/install-browser.mjs",
+    "setup:local": "node scripts/setup.mjs",
+    "stack:check": "node scripts/doctor.mjs",
+    "smoke": "node scripts/smoke-browser.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2",
+    "drizzle-orm": "0.45.4"
+  }
+}

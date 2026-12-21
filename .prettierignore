@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+coverage/
+.wrangler/
+.vite/
+**/generated/
+pnpm-lock.yaml
+.cache/
+.pnpm-store/
+test-results/
+playwright-report/
+**/.env
+**/.env.local
+**/.env.*.local
+**/.dev.vars
+backend_ai_agent_assignment_odyssey_v2.md

@@ -1,0 +1,16 @@
+{
+  "name": "@odyssey/api-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/generated/odyssey.ts"
+  },
+  "scripts": {
+    "generate": "orval --config orval.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "orval": "8.55.0",
+    "typescript": "6.0.3"
+  }
+}

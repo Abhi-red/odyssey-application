@@ -1,0 +1,27 @@
+{
+  "name": "@odyssey/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.scripts.json --noEmit",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "openapi": "tsx scripts/export-openapi.ts"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "1.6.5",
+    "hono": "5.0.4",
+    "zod": "4.6.7",
+    "@odyssey/db": "workspace:*",
+    "@odyssey/domain": "workspace:*",
+    "ai": "7.1.17",
+    "@ai-sdk/openai": "4.0.143"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@types/node": "24.19.5",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "wrangler": "4.176.2"
+  }
+}

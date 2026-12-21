@@ -1,0 +1,28 @@
+# Setup audit
+
+Scope: stack/tool setup, workspace dependencies, minimal scaffolds and local services only. Source: [assignment](../backend_ai_agent_assignment_odyssey_v2.md). This record does not certify application behavior or complete assignment delivery.
+
+## Evidence and attribution
+
+Coordinator-reported tools: Node 24.16, npm 11.13, pnpm 11.25, Docker 29.7, Compose 5.4 and Git 2.55. Docker was initially stopped; subsequent healthy-service evidence supersedes that state. Runtime results below were supplied by the coordinator, not independently rerun by this auditor. The auditor independently inspected configuration, code and documentation.
+
+| Check                       | Inspected artifacts                                                                               | Observed/reported result                                                                                                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Workspace                   | Root/workspace manifests, pinned pnpm and Node range, lockfile                                    | `pnpm install` reported exit 0, six workspaces/413 packages; `pnpm stack:check` reported exit 0. `pnpm install --frozen-lockfile --offline` subsequently reported exit 0 across all six workspaces.      |
+| Required backend stack      | TypeScript/Hono/OpenAPI Worker, nodejs_compat, pg/Drizzle/drizzle-zod packages                    | Dependencies and minimal wiring present; business schema remains empty.                                                                                                                                  |
+| Generated frontend contract | Exporter, Orval config/client and panel client import                                             | `pnpm setup:local` reported successful OpenAPI/Orval generation. Contract covers readiness only. A subsequent `pnpm api:generate` reported exit 0 with identical before/after OpenAPI and client hashes. |
+| Local services              | Compose separates persistent dev and ephemeral test databases on loopback ports 54329/54330       | Setup reported healthy services and PostgreSQL 17.12 connections to odyssey and odyssey_test; `docker compose ps` confirmed both healthy at 2026-12-21 23:16:29 UTC.                                     |
+| Worker/browser readiness    | Browser smoke script, panel and database readiness route                                          | `pnpm smoke` reported exit 0: Chromium panel Ready and real Worker PostgreSQL SELECT 1 returned 200.                                                                                                     |
+| Quality gates               | Root check scripts and quality report                                                             | Final `pnpm check` reported exit 0: all strict TypeScript projects, ESLint zero warnings, Prettier, one real PostgreSQL infrastructure test, Wrangler dry-run bundle and Vite build.                     |
+| Setup documentation         | README, setup script and environment examples                                                     | Setup reported exit 0, preserving existing environment files. Fresh-machine reproduction not separately established.                                                                                     |
+| Secrets/scope               | Public local example credentials, ignored actual environment files, explicit scaffold limitations | Documentation/configuration inspected; no exhaustive secret-scan claim or business certification.                                                                                                        |
+
+Artifact references: [root scripts](../package.json), [README](../README.md), [Compose](../compose.yaml), [setup](../scripts/setup.mjs), [Worker config](../apps/api/wrangler.jsonc), [readiness routes](../apps/api/src/app.ts), [database connector](../packages/db/src/index.ts), [empty schema](../packages/db/src/schema.ts), [Orval config](../packages/api-client/orval.config.ts), [infrastructure test](../tests/setup.integration.test.ts), and [quality report](setup-quality-report.md).
+
+## Scope gaps
+
+Dependency installation and infrastructure smoke checks do not satisfy domain models originating in Drizzle, business migrations, deterministic restaurant/history/token seeds, shared business services, required domain integration tests, full OpenAPI/Orval coverage, functional settings/orders/chat panel, or assistant capabilities. These remain unverified in the [requirements matrix](requirements-matrix.md).
+
+Worker-to-PostgreSQL readiness now has concrete reported evidence, and separate test database isolation is configured. Future tests must assert persisted domain invariants; readiness queries and transaction probes alone cannot establish assignment correctness. Ordinary tests must remain credential-free; the real-model demo and three sanitized traces remain separate deliverables.
+
+Setup infrastructure is substantiated by inspected artifacts and coordinator-reported successful installation, generation, database connectivity and browser/Worker smoke checks. Final combined setup quality gates passed according to coordinator evidence. Real-model access remains unconfigured and untested; GitHub Actions is configured but has not run remotely. No business requirement is certified by this audit.
