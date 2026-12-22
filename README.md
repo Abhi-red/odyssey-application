@@ -6,6 +6,27 @@ A configurable restaurant ordering backend and AI operations assistant with a
 minimal operator panel. Ordering and assistant orchestration are implemented;
 genuine Anthropic evaluation passed with claude-haiku-5-5 and sanitized traces are supplied. Current checks pass 91 tests, type/lint/format checks and both builds; the final isolated browser rerun passed all six workflows.
 
+The [final deliverables checklist](docs/final-deliverables-checklist.md) maps every mandatory item to evidence. [Remote CI](https://github.com/Abhi-red/odyssey-application/actions/runs/51142292054) passed for tested source f9f51c5300ff02c7e16706ecd2dfc3f39bcad946; later closure edits are documentation only.
+
+## Review the submission
+
+The complete submission is on `docs/final-deliverables-check`, proposed as one
+consolidated draft PR into `main`. The separate step PRs remain available; `main`
+has not been merged with the submission. No merge or deployment was performed.
+
+```powershell
+git clone --branch docs/final-deliverables-check --single-branch https://github.com/Abhi-red/odyssey-application.git
+cd odyssey-application
+```
+
+For an existing clone, fetch the review branch and switch to it before following
+setup instructions:
+
+```powershell
+git fetch origin docs/final-deliverables-check
+git switch docs/final-deliverables-check
+```
+
 ## Install and run
 
 Prerequisites: Node.js 24.16+ within Node 24, pnpm 11.25, Git, and Docker Desktop

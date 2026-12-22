@@ -33,7 +33,7 @@ The demo requires the guarded isolated TEST_DATABASE_URL and explicit --confirm-
 
 ## CI and final checkpoint
 
-Prior [ordering CI](https://github.com/Abhi-red/odyssey-application/actions/runs/50928368354) and [assistant baseline CI](https://github.com/Abhi-red/odyssey-application/actions/runs/50945065615) passed. The latter covered commit a384a22 before current Anthropic changes; current remote CI is pending. No remaining source-level authorization/transaction blocker was identified. Final ordinary checks after the latest SYSTEM correction passed; the currency-presentation finding is resolved by the inspected genuine rerun.
+Prior [ordering CI](https://github.com/Abhi-red/odyssey-application/actions/runs/50928368354) and [assistant baseline CI](https://github.com/Abhi-red/odyssey-application/actions/runs/50945065615) passed. The latter covered commit a384a22 before current Anthropic changes; [CI run 51142292054](https://github.com/Abhi-red/odyssey-application/actions/runs/51142292054) completed successfully for tested source f9f51c5300ff02c7e16706ecd2dfc3f39bcad946 (coordinator-observed). Later closure edits are documentation only. No remaining source-level authorization/transaction blocker was identified. Final ordinary checks after the latest SYSTEM correction passed; the currency-presentation finding is resolved by the inspected genuine rerun.
 
 Final UI spot check after prompt corrections: coordinator reports normal dashboard Playwright read showed API Ready, Assistant tab and no errors. Three isolated browser workflows passed before the provider-prompt-only corrections; no UI source changed afterward. No further source changes followed the final check.
 
