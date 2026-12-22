@@ -1,11 +1,20 @@
 import { expect, test } from '@playwright/test';
+import { orderingDatabase } from '../tests/helpers/ordering-database.js';
+import { seedAssistantBrowserProposal } from './assistant-fixtures.js';
 
 test('operator explicitly confirms an exact stored proposal and replay returns one persisted outcome', async ({
   page,
   request,
 }) => {
-  // The proposal was created by a scripted adapter in Node global setup. This
-  // browser verifies the real UI/API/database confirmation path, not model output.
+  // Create the ten-minute proposal immediately before this test, rather than
+  // before potentially slow browser/server startup. Production expiry is intact.
+  const { pool } = orderingDatabase();
+  try {
+    await seedAssistantBrowserProposal(pool);
+  } finally {
+    await pool.end();
+  }
+  // This verifies the real UI/API/database confirmation path, not model output.
   const origin = 'http://127.0.0.1:8788';
   const headers = { authorization: 'Bearer demo-restaurant-two' };
   const settingsResponse = await request.get(`${origin}/api/settings`, {

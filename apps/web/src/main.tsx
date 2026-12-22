@@ -70,7 +70,14 @@ function Dashboard({ token }: { token: string }) {
       predicate: (query) => query.queryKey.includes(token),
     });
   }
-  if (failed)
+  if (
+    failed &&
+    (!restaurant.data ||
+      !settings.data ||
+      !orders.data ||
+      !menu.data ||
+      !customers.data)
+  )
     return (
       <Alert color="red" title="Could not load restaurant">
         <Stack>
@@ -96,6 +103,19 @@ function Dashboard({ token }: { token: string }) {
     );
   return (
     <Stack gap="lg">
+      {failed && (
+        <Alert color="red" title="Could not refresh restaurant">
+          <Stack>
+            <Text>
+              {failed.message} Showing the last loaded data; refresh before
+              making further changes.
+            </Text>
+            <Button variant="light" onClick={() => void refresh()}>
+              Retry refresh
+            </Button>
+          </Stack>
+        </Alert>
+      )}
       <Group justify="space-between">
         <div>
           <Title order={2}>{restaurant.data.name}</Title>

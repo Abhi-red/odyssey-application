@@ -60,8 +60,11 @@ for (const file of [
   report(file, existsSync(file));
 }
 if (existsSync('.env')) process.loadEnvFile('.env');
+const provider = process.env.AI_PROVIDER || 'openai';
+const keyName =
+  provider === 'anthropic' ? 'ANTHROPIC_API_KEY' : 'OPENAI_API_KEY';
 console.log(
-  `INFO real-model API key: ${process.env.OPENAI_API_KEY ? 'configured (not validated)' : 'not configured; not needed for setup tests'}`,
+  `INFO ${provider} API key: ${process.env[keyName] ? 'configured (not validated)' : 'not configured; not needed for ordinary tests'}`,
 );
 console.log(
   'INFO GitHub Actions is a hosted service, not a local installation.',

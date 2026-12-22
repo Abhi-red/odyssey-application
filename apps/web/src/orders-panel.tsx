@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   Group,
+  Loader,
   NumberInput,
   Select,
   SimpleGrid,
@@ -119,6 +120,12 @@ export function OrdersPanel({
         </Table.ScrollContainer>
       )}
       {detail.error && <Alert color="red">{detail.error.message}</Alert>}
+      {selected && detail.isPending && (
+        <Group>
+          <Loader size="sm" />
+          <Text>Loading order…</Text>
+        </Group>
+      )}
       {current && (
         <Card withBorder>
           <Stack>
@@ -239,6 +246,7 @@ function OrderComposer({
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
           <Select
             label="Customer"
+            disabled={operation.busy}
             allowDeselect={false}
             data={customers.map((value) => ({
               value: value.id,
@@ -252,6 +260,7 @@ function OrderComposer({
           />
           <Select
             label="Fulfillment"
+            disabled={operation.busy}
             allowDeselect={false}
             value={fulfillment}
             data={[
@@ -278,7 +287,7 @@ function OrderComposer({
               min={0}
               max={100}
               decimalScale={0}
-              disabled={!item.available}
+              disabled={operation.busy || !item.available}
               value={quantities[item.id] ?? 0}
               onChange={(value) => {
                 setQuantities((previous) => ({

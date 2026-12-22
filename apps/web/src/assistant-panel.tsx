@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Alert,
   Badge,
   Button,
   Card,
   Group,
+  Loader,
   ScrollArea,
   Stack,
   Table,
@@ -63,7 +64,17 @@ function ProposalCard({
   token: string;
   refresh: () => Promise<void>;
 }) {
+  const cache = useQueryClient();
   const operation = useOperation();
+  function showOutcome(updated: ListAssistantProposals200Item) {
+    cache.setQueryData<ListAssistantProposals200Item[]>(
+      ['assistant-proposals', token],
+      (previous) =>
+        previous
+          ? previous.map((item) => (item.id === updated.id ? updated : item))
+          : [updated],
+    );
+  }
   const before = fields(proposal.summary.before);
   const after = fields(proposal.summary.after);
   const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])];
@@ -134,13 +145,14 @@ function ProposalCard({
               loading={operation.busy}
               onClick={() =>
                 void operation.run(async () => {
-                  await read(
+                  const confirmed = await read(
                     confirmAssistantProposal(
                       proposal.id,
                       { confirmed: true },
                       auth(token),
                     ),
                   );
+                  showOutcome(confirmed);
                   await refresh();
                 })
               }
@@ -152,13 +164,14 @@ function ProposalCard({
               disabled={operation.busy}
               onClick={() =>
                 void operation.run(async () => {
-                  await read(
+                  const rejected = await read(
                     rejectAssistantProposal(
                       proposal.id,
                       { rejected: true },
                       auth(token),
                     ),
                   );
+                  showOutcome(rejected);
                   await refresh();
                 })
               }
@@ -201,9 +214,11 @@ export function AssistantPanel({
   token: string;
   refresh: () => Promise<void>;
 }) {
+  const cache = useQueryClient();
   const [message, setMessage] = useState('');
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [refreshWarning, setRefreshWarning] = useState<string | null>(null);
   const operation = useOperation();
   const proposals = useQuery({
     queryKey: ['assistant-proposals', token],
@@ -211,8 +226,16 @@ export function AssistantPanel({
     retry: false,
   });
   async function refreshAll() {
-    await proposals.refetch();
-    await refresh();
+    setRefreshWarning(null);
+    try {
+      await refresh();
+      const latest = await proposals.refetch();
+      if (latest.error) throw latest.error;
+    } catch {
+      setRefreshWarning(
+        'The latest data could not be refreshed. Saved operation results remain shown. Retry refresh to load the current state.',
+      );
+    }
   }
   function send(event: FormEvent) {
     event.preventDefault();
@@ -231,6 +254,19 @@ export function AssistantPanel({
         ),
       );
       setConversationId(result.conversationId);
+      if (result.proposals.length) {
+        cache.setQueryData<ListAssistantProposals200Item[]>(
+          ['assistant-proposals', token],
+          (previous) => {
+            const latest = new Map(
+              (previous ?? []).map((proposal) => [proposal.id, proposal]),
+            );
+            for (const proposal of result.proposals)
+              latest.set(proposal.id, proposal);
+            return [...latest.values()];
+          },
+        );
+      }
       setMessages((previous) => [
         ...previous,
         {
@@ -365,15 +401,22 @@ export function AssistantPanel({
       </form>
       <Group justify="space-between">
         <Title order={3}>Proposals and outcomes</Title>
-        <Button
-          variant="default"
-          size="xs"
-          onClick={() => void proposals.refetch()}
-        >
+        <Button variant="default" size="xs" onClick={() => void refreshAll()}>
           Refresh proposals
         </Button>
       </Group>
       {proposals.error && <Alert color="red">{proposals.error.message}</Alert>}
+      {refreshWarning && (
+        <Alert color="yellow" title="Refresh incomplete">
+          {refreshWarning}
+        </Alert>
+      )}
+      {proposals.isPending && (
+        <Group>
+          <Loader size="sm" />
+          <Text>Loading proposals…</Text>
+        </Group>
+      )}
       {proposals.data?.length === 0 && (
         <Text c="dimmed">
           No proposals yet. Asking a question or proposing a change does not

@@ -21,7 +21,7 @@ An initial run used dollar symbols for stored cents. The SYSTEM instruction was 
 
 ## Deterministic and browser evidence
 
-The final combined check passed after the latest SYSTEM correction; the preceding separately run baseline also had 87/87 tests across five files, recursive typechecks, both production builds, and 3/3 isolated Chromium workflows in 38.3 seconds. Full repository formatting also passed; lint passed before the final test additions and quality independently checked all test files. Ordinary tests use injected models/fake transports, are network-free and need no model credentials. Forced finalization failures verify proposal outcome and domain/history rollback in one transaction.
+The final combined check passed after the latest SYSTEM correction; the preceding separately run baseline also had 87/87 tests across five files, recursive typechecks, both production builds, and 3/3 isolated Chromium workflows in 38.3 seconds. Full repository formatting also passed; lint passed before the final test additions and quality independently checked all test files. Ordinary tests use injected models/fake transports, make no external model calls and need no model credentials; real local PostgreSQL is required. Forced finalization failures verify proposal outcome and domain/history rollback in one transaction.
 
 Browser workflows exercise actual operator confirmation/replay through the real Worker/PostgreSQL using a test-only scripted proposal fixture, missing-key failures without effects/tenant leakage, and ordering. They do not substitute for provider behavior; the genuine evaluation above supplies separate model evidence.
 

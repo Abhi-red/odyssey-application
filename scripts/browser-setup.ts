@@ -1,6 +1,5 @@
 import { createDatabase } from '../packages/db/src/index.js';
 import { migrateDatabase, seedDatabase } from '../packages/db/src/setup.js';
-import { seedAssistantBrowserProposal } from '../e2e/assistant-fixtures.js';
 
 export default async function setupBrowserDatabase() {
   const connectionString = process.env.TEST_DATABASE_URL;
@@ -17,7 +16,6 @@ export default async function setupBrowserDatabase() {
   try {
     await migrateDatabase(pool);
     await seedDatabase(pool);
-    await seedAssistantBrowserProposal(pool);
   } finally {
     await pool.end();
   }

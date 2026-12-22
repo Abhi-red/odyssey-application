@@ -4,13 +4,13 @@
 
 A configurable restaurant ordering backend and AI operations assistant with a
 minimal operator panel. Ordering and assistant orchestration are implemented;
-genuine Anthropic evaluation passed with claude-haiku-5-5 and sanitized traces are supplied. Current checks pass 91 tests, type/lint/format checks and both builds.
+genuine Anthropic evaluation passed with claude-haiku-5-5 and sanitized traces are supplied. Current checks pass 91 tests, type/lint/format checks and both builds; the final isolated browser rerun passed all six workflows.
 
 ## Install and run
 
 Prerequisites: Node.js 24.16+ within Node 24, pnpm 11.25, Git, and Docker Desktop
 with its Linux engine running. Local ordering and ordinary tests need no Cloudflare
-account or model key. Live assistant chat requires a funded OpenAI API account.
+account or model key. Live assistant chat requires access/credits for the selected provider; Anthropic is the default, with OpenAI compatibility retained.
 
 ```powershell
 pnpm install --frozen-lockfile
@@ -57,7 +57,7 @@ pnpm api:generate     # Export OpenAPI and regenerate the Orval client
 pnpm typecheck
 pnpm lint
 pnpm format:check
-pnpm test             # Real PostgreSQL ordering + infrastructure tests
+pnpm test             # Real PostgreSQL ordering/assistant + credential-free SDK tests
 pnpm build            # Worker dry-run bundle and Vite production build
 pnpm check            # Types, lint, formatting, tests, builds
 pnpm browser:install  # Download Chromium into ignored workspace cache
@@ -144,4 +144,4 @@ model/tool deadline, and bounded PostgreSQL lock/statement waits.
 See [ordering policies](docs/ordering-policy.md), [API examples](docs/ordering-api-examples.md),
 [engineering note](docs/engineering-note.md), and [requirements evidence](docs/requirements-matrix.md).
 Assistant tool boundaries are in [assistant policy](docs/assistant-policy.md); the selected advanced challenge is audited in [concurrency verification](docs/concurrency-verification.md).
-Team roles and review gates are recorded in [AGENTS.md](AGENTS.md).
+The six required verification scenarios and fresh-source reproduction scope are mapped in [Step 4 verification](docs/step4-verification.md). Team roles and review gates are recorded in [AGENTS.md](AGENTS.md).
