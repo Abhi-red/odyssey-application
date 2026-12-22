@@ -23,7 +23,20 @@ Approximately **3 hours total active project time**, based on the user-provided 
 
 ## Coding-agent direction and verification
 
-1. **Migration dependencies:** real setup exposed PostgreSQL 42830 when foreign keys preceded referenced uniqueness. The implementation owner corrected migration ordering; setup and real PostgreSQL tests then passed.
-2. **Proposal cancellation and atomicity:** review found a late-proposal timeout race. The implementation owner added lock/statement limits, insertion abort guards and late rejection. Source review confirmed them; independent forced-finalization tests verified domain/history rollback.
-3. **Genuine model behavior:** evaluation exposed redundant permission before preparing a cancellation proposal and dollar labels for EUR cents. Instructions were corrected; the full genuine evaluation reran successfully, regenerating traces with EUR wording, the exact 2000/350-cent settings patch, pickup preservation and coherent cancellation history.
-4. **UI recovery:** review required retaining drafts/chat and saved outcomes across refresh failures, and locking cart inputs during requests. Independent browser cases exercised actual orchestration/HTTP/database paths; all six workflows passed. An expired test fixture was moved beside its test without weakening production 10-minute expiry.
+The coordinator instructions below are paraphrased, not verbatim prompts. Verification refers to the existing [91-test/six-browser CI baseline](https://github.com/Abhi-red/odyssey-application/actions/runs/51148917773).
+
+### 1. Concurrent manual/AI updates and stale proposals
+
+**Direction:** The coordinator instructed the implementation agent to preserve the observed version, restaurant lock and exact persisted proposal payload when manual and assistant operations compete. A stale proposal must require fresh review/confirmation rather than automatically rebasing onto newer state.
+
+**Agent output:** The implementation agent retained shared transactional ordering rules and added actionable stale-proposal metadata: `currentVersion`, `proposalId` and `requiresNewProposal`. See [confirmation handling](../packages/assistant/src/index.ts) and [domain updates](../packages/domain/src/index.ts).
+
+**Verification/result:** The quality agent added distinct-pool HTTP races for manual settings/order changes against assistant confirmation. [Assistant tests](../tests/assistant.integration.test.ts) and [ordering tests](../tests/ordering.integration.test.ts) assert one success/one conflict, the exact persisted winner, one version/history increment, unchanged losing payload and safe replay. The passing baseline includes these cases and stale-proposal recovery requiring a newly confirmed proposal.
+
+### 2. Refresh recovery and requests in flight
+
+**Direction:** The coordinator asked the implementation agent to retain chat, drafts and saved outcomes across refresh failures, and disable cart editing while quote/submission requests are pending.
+
+**Agent output:** The implementation agent updated [main](../apps/web/src/main.tsx), [orders](../apps/web/src/orders-panel.tsx) and [assistant](../apps/web/src/assistant-panel.tsx): cached panels remain mounted, confirmation outcomes appear before refetch, refresh warnings are separate and cart inputs lock while busy.
+
+**Verification/result:** The quality agent's [assistant-chat case](../e2e/assistant-chat.spec.ts) exercises retained drafts/tool traces and successful confirmation despite refresh failure using the actual Node app, scripted model and PostgreSQL. The [ordering-interaction case](../e2e/ordering-interaction.spec.ts) holds real Worker responses, checks locked inputs and verifies the persisted order. Both pass within the six-browser baseline; neither claims genuine-model browser behavior.

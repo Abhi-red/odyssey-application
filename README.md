@@ -120,6 +120,22 @@ Existing genuine results: [diagnosis](traces/diagnosis.json), [confirmed setting
 | Assumptions and business policies                      | [Ordering policy](docs/ordering-policy.md), [assistant policy](docs/assistant-policy.md).                                                                                               |
 | Complete fulfillment/evidence checklist                | [Final deliverables checklist](docs/final-deliverables-checklist.md).                                                                                                                   |
 
+## Two concrete coding-agent examples
+
+These summarize the coordinator's instructions and the independent verification of the resulting code. The [engineering note](docs/engineering-note.md#coding-agent-direction-and-verification) provides the details.
+
+### 1. Concurrent updates and safe proposal recovery
+
+- **Direction:** Ask the implementation agent to prevent competing settings/order updates from silently overwriting one another, and require a new proposal when an AI proposal's observed state becomes stale.
+- **Agent output:** Reviewed the shared transaction/version checks and improved stale-confirmation errors with `requiresNewProposal`, while preserving the exact stored proposal.
+- **Verification:** The quality agent added [independent-connection HTTP race tests](tests/assistant.integration.test.ts). They assert one successful writer, one conflict, the complete persisted winner, coherent history and no silent proposal rebasing. These cases passed within the recorded 91-test check.
+
+### 2. Preserve operator work and keep quotes consistent
+
+- **Direction:** Ask the implementation agent to retain chat/drafts and saved outcomes after refresh failures, and lock cart inputs while a quote or order submission is pending.
+- **Agent output:** Cached-data recovery, immediate display of confirmed outcomes, separate refresh warnings and disabled in-flight cart inputs.
+- **Verification:** The quality agent added [chat/refresh recovery](e2e/assistant-chat.spec.ts) and [pending cart](e2e/ordering-interaction.spec.ts) browser cases. They exercise actual orchestration/HTTP/PostgreSQL paths and assert the saved state; the complete six-workflow browser run passed. Scripted chat is identified explicitly and makes no live model call.
+
 ### Useful maintenance commands
 
 ```powershell
