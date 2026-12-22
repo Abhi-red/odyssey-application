@@ -13,7 +13,13 @@ for (const [example, target] of [
 
 const pnpmCli = process.env.npm_execpath;
 if (!pnpmCli) throw new Error('Run this script with pnpm setup:local');
-for (const task of ['db:up', 'db:check', 'api:generate']) {
+for (const task of [
+  'db:up',
+  'db:check',
+  'db:migrate',
+  'db:seed',
+  'api:generate',
+]) {
   const result = spawnSync(process.execPath, [pnpmCli, task], {
     stdio: 'inherit',
   });
@@ -21,5 +27,5 @@ for (const task of ['db:up', 'db:check', 'api:generate']) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 console.log(
-  'Infrastructure setup complete. Business schema and seeds are not implemented yet.',
+  'Ordering system ready: databases checked, migrations applied, demo restaurants seeded and API client generated.',
 );

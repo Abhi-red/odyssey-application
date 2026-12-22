@@ -1,0 +1,30 @@
+{
+  "environment": {
+    "provider": "Anthropic Messages API via AI SDK",
+    "model": "claude-haiku-5-5",
+    "clock": "2026-12-22T12:00:00.000Z",
+    "database": "isolated local odyssey_test",
+    "recordedAt": "2026-12-22T15:24:33.678Z"
+  },
+  "request": "Why can't customers place delivery orders right now?",
+  "result": {
+    "conversationId": "11b52750-c5f2-4558-8339-568ae0ffbdc9",
+    "proposals": [],
+    "trace": [
+      {
+        "toolCallId": "execution",
+        "toolName": "execution",
+        "input": null,
+        "output": {
+          "code": "MODEL_AUTH_FAILED",
+          "message": "The model provider rejected authentication or access. Check the configured API key and permissions.",
+          "details": null
+        },
+        "status": "error"
+      }
+    ],
+    "reply": "Assistant execution failed: The model provider rejected authentication or access. Check the configured API key and permissions. No business change was applied.",
+    "status": "failed"
+  },
+  "verification": "Live provider attempt failed; successful model behavior is not established by this trace."
+}

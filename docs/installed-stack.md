@@ -39,7 +39,7 @@ rather than globally; their versions are pinned in manifests and `pnpm-lock.yaml
 Relevant type packages, React lint plugins and tsx are installed too. Use
 `pnpm stack:check` to check dependency resolution and computer tools again.
 
-## Observed verification
+## Observed setup-baseline verification
 
 - `pnpm install`: passed, all six workspace projects installed.
 - `pnpm install --frozen-lockfile --offline`: passed using the pinned lockfile.
@@ -57,17 +57,10 @@ Development services: web `http://localhost:5173`, API `http://localhost:8787`,
 development PostgreSQL `127.0.0.1:54329`, isolated test PostgreSQL `127.0.0.1:54330`.
 See the README for starting and stopping services.
 
-## External access and remaining implementation
+## Current provider and application verification
 
-The AI provider is installed, but no OpenAI API key is configured and no real model
-has been invoked. Model inference is a hosted service, not a local installation.
-The selected model is configurable; actual account/model access must be verified
-when the real-model demonstration is implemented.
+Ordering and assistant orchestration/chat/confirmation are implemented. Coordinator reports the final pnpm check after current changes passed: types, lint, formatting, 87 tests and both production builds. Three isolated browser workflows passed before the final provider-prompt-only changes, followed by a successful normal-dashboard read. Previous setup-only checks above are historical baseline evidence.
 
-GitHub Actions configuration exists; a remote workflow has not been executed.
-Hyperdrive is optional for future cloud deployment and is not needed for this
-local setup. No Cloudflare account or deployment was used.
+Anthropic is selected with AI_PROVIDER=anthropic, ANTHROPIC_API_KEY and optional ANTHROPIC_MODEL=claude-haiku-5-5. The replacement local key passed authentication; the genuine demo subsequently passed diagnosis, exact confirmed mutation, order cancellation and clarification. Actual sanitized traces are supplied. OpenAI compatibility remains available; its prior credit failure and the earlier invalid Anthropic key are historical. No billing changes or exact usage-cost claim is made.
 
-Business tables, migrations, deterministic restaurant seeds, ordering rules,
-operator workflows, assistant orchestration and model traces remain future work.
-The single infrastructure test does not establish business requirement coverage.
+Prior setup/ordering/assistant-baseline CI passed; [CI run 51142292054](https://github.com/Abhi-red/odyssey-application/actions/runs/51142292054) completed successfully for tested source f9f51c5300ff02c7e16706ecd2dfc3f39bcad946 (coordinator-observed). Later closure edits are documentation only. Local deployment is supported; Hyperdrive/cloud deployment is optional and untested. See README and assistant-verification.md for commands, evidence and limitations.

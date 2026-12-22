@@ -1,0 +1,209 @@
+{
+  "environment": {
+    "provider": "Anthropic Messages API via AI SDK",
+    "model": "claude-haiku-5-5",
+    "clock": "2026-12-22T12:00:00.000Z",
+    "database": "isolated local odyssey_test",
+    "recordedAt": "2026-12-22T15:27:28.028Z"
+  },
+  "request": "Inspect order 7177a72b-9631-4b85-afdc-c3a5af5841e9 and cancel it.",
+  "result": {
+    "conversationId": "f731a17b-ccc1-4b2b-bcd3-ad08cf531e0b",
+    "proposals": [
+      {
+        "id": "bbf3a6bc-cd25-4956-8f7f-f7d287ba85b3",
+        "restaurantId": "11111111-1111-4111-8111-111111111111",
+        "conversationId": "f731a17b-ccc1-4b2b-bcd3-ad08cf531e0b",
+        "type": "order_action",
+        "payload": {
+          "action": "cancel",
+          "orderId": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+          "expectedVersion": 1
+        },
+        "summary": {
+          "after": {
+            "action": "cancel",
+            "status": "cancelled",
+            "orderId": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+            "version": 2
+          },
+          "before": {
+            "status": "pending",
+            "orderId": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+            "version": 1
+          },
+          "description": "Apply cancel to order 7177a72b-9631-4b85-afdc-c3a5af5841e9"
+        },
+        "status": "pending",
+        "outcome": null,
+        "createdAt": "2026-12-22T12:00:00.000Z",
+        "expiresAt": "2026-12-22T12:10:00.000Z"
+      }
+    ],
+    "trace": [
+      {
+        "toolCallId": "toolu_01SmV67LU63Po5BWa9yvNAsB",
+        "toolName": "get_order",
+        "input": {
+          "orderId": "7177a72b-9631-4b85-afdc-c3a5af5841e9"
+        },
+        "output": {
+          "id": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+          "restaurantId": "11111111-1111-4111-8111-111111111111",
+          "quoteId": "50b209fb-c3cf-4555-800c-3dda2c915008",
+          "idempotencyKey": "real-model-demo-8a71d6f3-c0d9-48ef-88f8-51078afdb534",
+          "status": "pending",
+          "version": 1,
+          "createdAt": "2026-12-22T12:00:00.000Z",
+          "items": [
+            {
+              "name": "Real-model demo soup",
+              "quantity": 1,
+              "menuItemId": "48aa6e1d-1065-4ec5-83f0-d72d5ad02424",
+              "lineTotalCents": 1200,
+              "unitPriceCents": 1200
+            }
+          ],
+          "customerId": "ae251205-0282-4efd-9199-b3d1c955e06a",
+          "totalCents": 1200,
+          "fulfillment": "pickup",
+          "fulfillmentAt": "2026-12-22T12:10:00.000Z",
+          "subtotalCents": 1200,
+          "deliveryFeeCents": 0,
+          "history": [
+            {
+              "id": "f0292aae-66bf-4aaf-8c87-f75bfbc85c46",
+              "restaurantId": "11111111-1111-4111-8111-111111111111",
+              "orderId": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+              "action": "created",
+              "fromStatus": null,
+              "toStatus": "pending",
+              "version": 1,
+              "occurredAt": "2026-12-22T12:00:00.000Z"
+            }
+          ]
+        },
+        "status": "ok"
+      },
+      {
+        "toolCallId": "toolu_0131FhVVLZ7Pt9Mc2XbRi6Ne",
+        "toolName": "propose_order_action",
+        "input": {
+          "orderId": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+          "action": "cancel"
+        },
+        "output": {
+          "id": "bbf3a6bc-cd25-4956-8f7f-f7d287ba85b3",
+          "restaurantId": "11111111-1111-4111-8111-111111111111",
+          "conversationId": "f731a17b-ccc1-4b2b-bcd3-ad08cf531e0b",
+          "type": "order_action",
+          "payload": {
+            "action": "cancel",
+            "orderId": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+            "expectedVersion": 1
+          },
+          "summary": {
+            "after": {
+              "action": "cancel",
+              "status": "cancelled",
+              "orderId": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+              "version": 2
+            },
+            "before": {
+              "status": "pending",
+              "orderId": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+              "version": 1
+            },
+            "description": "Apply cancel to order 7177a72b-9631-4b85-afdc-c3a5af5841e9"
+          },
+          "status": "pending",
+          "outcome": null,
+          "createdAt": "2026-12-22T12:00:00.000Z",
+          "expiresAt": "2026-12-22T12:10:00.000Z"
+        },
+        "status": "ok"
+      }
+    ],
+    "reply": "Review the specific proposed changes below. Explicit operator confirmation is required; no business change has been applied.",
+    "status": "confirmation_required"
+  },
+  "operatorConfirmation": {
+    "source": "explicit --confirm-demo fixture harness",
+    "exactPayloadChecked": true,
+    "confirmed": true
+  },
+  "operation": {
+    "id": "bbf3a6bc-cd25-4956-8f7f-f7d287ba85b3",
+    "restaurantId": "11111111-1111-4111-8111-111111111111",
+    "conversationId": "f731a17b-ccc1-4b2b-bcd3-ad08cf531e0b",
+    "type": "order_action",
+    "payload": {
+      "action": "cancel",
+      "orderId": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+      "expectedVersion": 1
+    },
+    "summary": {
+      "after": {
+        "action": "cancel",
+        "status": "cancelled",
+        "orderId": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+        "version": 2
+      },
+      "before": {
+        "status": "pending",
+        "orderId": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+        "version": 1
+      },
+      "description": "Apply cancel to order 7177a72b-9631-4b85-afdc-c3a5af5841e9"
+    },
+    "status": "applied",
+    "outcome": {
+      "id": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+      "items": [
+        {
+          "name": "Real-model demo soup",
+          "quantity": 1,
+          "menuItemId": "48aa6e1d-1065-4ec5-83f0-d72d5ad02424",
+          "lineTotalCents": 1200,
+          "unitPriceCents": 1200
+        }
+      ],
+      "status": "cancelled",
+      "history": [
+        {
+          "id": "f0292aae-66bf-4aaf-8c87-f75bfbc85c46",
+          "action": "created",
+          "orderId": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+          "version": 1,
+          "toStatus": "pending",
+          "fromStatus": null,
+          "occurredAt": "2026-12-22T12:00:00.000Z",
+          "restaurantId": "11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "id": "45bc3c37-58e8-4457-ad8b-efafaa445d5f",
+          "action": "cancel",
+          "orderId": "7177a72b-9631-4b85-afdc-c3a5af5841e9",
+          "version": 2,
+          "toStatus": "cancelled",
+          "fromStatus": "pending",
+          "occurredAt": "2026-12-22T12:00:00.000Z",
+          "restaurantId": "11111111-1111-4111-8111-111111111111"
+        }
+      ],
+      "quoteId": "50b209fb-c3cf-4555-800c-3dda2c915008",
+      "version": 2,
+      "createdAt": "2026-12-22T12:00:00.000Z",
+      "customerId": "ae251205-0282-4efd-9199-b3d1c955e06a",
+      "totalCents": 1200,
+      "fulfillment": "pickup",
+      "restaurantId": "11111111-1111-4111-8111-111111111111",
+      "fulfillmentAt": "2026-12-22T12:10:00.000Z",
+      "subtotalCents": 1200,
+      "idempotencyKey": "real-model-demo-8a71d6f3-c0d9-48ef-88f8-51078afdb534",
+      "deliveryFeeCents": 0
+    },
+    "createdAt": "2026-12-22T12:00:00.000Z",
+    "expiresAt": "2026-12-22T12:10:00.000Z"
+  }
+}

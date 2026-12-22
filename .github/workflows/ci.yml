@@ -21,5 +21,9 @@ jobs:
       - run: pnpm setup:local
       - run: git diff --exit-code -- packages/api-client
       - run: pnpm check
+      - run: pnpm exec playwright install --with-deps chromium
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/ms-playwright
+      - run: pnpm test:browser
       - if: always()
         run: docker compose stop
