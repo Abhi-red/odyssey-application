@@ -874,6 +874,137 @@ describe('configurable ordering and persisted invariants', () => {
     expect(created.history).toHaveLength(1);
   });
 
+  test('competing HTTP settings operators receive one complete winner and one actionable 409', async () => {
+    const peerDb = orderingDatabase();
+    try {
+      const left = createApp({ pool, clock });
+      const right = createApp({ pool: peerDb.pool, clock });
+      const headers = {
+        authorization: 'Bearer demo-restaurant-one',
+        'content-type': 'application/json',
+      };
+      const observed = await Promise.all([
+        left.request('/api/settings', { headers }),
+        right.request('/api/settings', { headers }),
+      ]);
+      const initial: Awaited<ReturnType<typeof service.getSettings>> =
+        await observed[0]!.json();
+      expect(await observed[1]!.json()).toEqual(initial);
+      const changes = [
+        { deliveryFeeCents: 101, pickupMinimumSubtotalCents: 11 },
+        { deliveryFeeCents: 202, pickupMinimumSubtotalCents: 22 },
+      ];
+      const results = await Promise.all(
+        [left, right].map((app, index) =>
+          app.request('/api/settings', {
+            method: 'PATCH',
+            headers,
+            body: JSON.stringify({
+              expectedVersion: initial.version,
+              patch: changes[index],
+            }),
+          }),
+        ),
+      );
+      expect(results.map((response) => response.status).sort()).toEqual([
+        200, 409,
+      ]);
+      const winning: typeof initial = await results
+        .find((response) => response.status === 200)!
+        .json();
+      expect(
+        await results.find((response) => response.status === 409)!.json(),
+      ).toMatchObject({
+        error: {
+          code: 'VERSION_CONFLICT',
+          details: {
+            currentVersion: initial.version + 1,
+            action: expect.stringMatching(/refresh/i),
+          },
+        },
+      });
+      const completePatch = changes.find(
+        (change) => change.deliveryFeeCents === winning.deliveryFeeCents,
+      )!;
+      expect(winning).toEqual({
+        ...initial,
+        ...completePatch,
+        version: initial.version + 1,
+      });
+      expect(await service.getSettings(scope)).toEqual(winning);
+    } finally {
+      await peerDb.pool.end();
+    }
+  });
+
+  test('competing HTTP order actions commit one transition and one coherent history event', async () => {
+    const initial = await order();
+    const peerDb = orderingDatabase();
+    try {
+      const left = createApp({ pool, clock });
+      const right = createApp({ pool: peerDb.pool, clock });
+      const headers = {
+        authorization: 'Bearer demo-restaurant-one',
+        'content-type': 'application/json',
+      };
+      const observed = await Promise.all(
+        [left, right].map((app) =>
+          app.request(`/api/orders/${initial.id}`, { headers }),
+        ),
+      );
+      expect(await observed[0]!.json()).toEqual(initial);
+      expect(await observed[1]!.json()).toEqual(initial);
+      const results = await Promise.all(
+        [left, right].map((app, index) =>
+          app.request(`/api/orders/${initial.id}/actions`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              expectedVersion: initial.version,
+              action: index === 0 ? 'accept' : 'cancel',
+            }),
+          }),
+        ),
+      );
+      expect(results.map((response) => response.status).sort()).toEqual([
+        200, 409,
+      ]);
+      const winning: typeof initial = await results
+        .find((response) => response.status === 200)!
+        .json();
+      expect(['accepted', 'cancelled']).toContain(winning.status);
+      expect(
+        await results.find((response) => response.status === 409)!.json(),
+      ).toMatchObject({
+        error: {
+          code: 'VERSION_CONFLICT',
+          details: {
+            currentVersion: initial.version + 1,
+            action: expect.stringMatching(/refresh/i),
+          },
+        },
+      });
+      const stored = await service.getOrder(scope, initial.id);
+      expect(stored).toEqual(winning);
+      expect(stored).toEqual({
+        ...initial,
+        status: winning.status,
+        version: initial.version + 1,
+        history: [
+          ...initial.history,
+          expect.objectContaining({
+            action: winning.status === 'accepted' ? 'accept' : 'cancel',
+            fromStatus: initial.status,
+            toStatus: winning.status,
+            version: initial.version + 1,
+          }),
+        ],
+      });
+    } finally {
+      await peerDb.pool.end();
+    }
+  });
+
   test('competing settings updates use independent DB sessions and have one complete winner', async () => {
     const initial = await service.getSettings(scope);
     // Distinct pools guarantee separate PostgreSQL sessions rather than sharing
