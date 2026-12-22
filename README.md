@@ -1,117 +1,72 @@
 # Odyssey
 
-[GitHub repository](https://github.com/Abhi-red/odyssey-application)
+A configurable restaurant ordering backend with an AI operations assistant and a basic web panel.
 
-A configurable restaurant ordering backend and AI operations assistant with a
-minimal operator panel. Ordering and assistant orchestration are implemented;
-genuine Anthropic evaluation passed with claude-haiku-5-5 and sanitized traces are supplied. Current checks pass 91 tests, type/lint/format checks and both builds; the final isolated browser rerun passed all six workflows.
+**Verification:** 91 automated tests and six browser workflows passed, including setup, types, lint, formatting, builds and generated-contract checks. [Verified main CI](https://github.com/Abhi-red/odyssey-application/actions/runs/51148917773). The genuine Claude evaluation and traces are included below.
 
-The [final deliverables checklist](docs/final-deliverables-checklist.md) maps every mandatory item to evidence. [Source CI](https://github.com/Abhi-red/odyssey-application/actions/runs/51143623764) passed for PR head 062287d before [PR #5](https://github.com/Abhi-red/odyssey-application/pull/5) was merged. The complete application is now on main; this handoff update changes documentation only.
+## Features
 
-## Get the complete application
+| Assignment section                        | Implemented behavior                                                                                                                                                                                                              |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Configurable ordering**              | Restaurants, menu items, customers, quotes, orders and history. Server-calculated integer-cent prices, current-rule revalidation, price-change review, historical snapshots, retry-safe submission and valid lifecycle actions.   |
+| **2. AI operations assistant**            | Diagnose actual ordering blockers, propose precise settings changes, inspect orders and propose cancellation. Ambiguous requests ask for clarification. Tool calls, results and operation outcomes are inspectable.               |
+| **3. Concurrent updates**                 | Settings and order updates require the version the operator reviewed. Competing writes produce one winner and an actionable conflict. Stale AI proposals need a new proposal and fresh confirmation.                              |
+| **4. Minimal interface and verification** | Settings, menu, quoted ordering, order details/history/actions, assistant chat, exact before/after proposal review and Confirm/Reject controls. Tested tenant switching, failures, refresh recovery and pending-request behavior. |
 
-[PR #5](https://github.com/Abhi-red/odyssey-application/pull/5) was merged into
-`main` as `17e94c9299b4cc867c87231727afb03d77044202`. Clone `main` to review and run
-the complete application. The merged tree was verified identical to the CI-validated PR head; no later main-workflow result is claimed here. No deployment was performed.
+Restaurant authority comes from server-mapped demo bearer tokens. Manual operations and AI tools use the same domain rules. **The model cannot approve or execute its own mutations:** a separate operator confirmation applies only the exact persisted proposal.
+
+### All ten ordering settings
+
+| Setting                   | Backend effect                                                        |
+| ------------------------- | --------------------------------------------------------------------- |
+| Accepting orders          | Blocks new orders; existing orders remain manageable.                 |
+| Pickup enabled            | Controls pickup independently.                                        |
+| Delivery enabled          | Controls delivery independently.                                      |
+| Restaurant timezone       | Uses the IANA timezone for fulfillment hours.                         |
+| Weekly opening hours      | Supports closed days and one daily window, including overnight hours. |
+| Preparation time          | Determines earliest ASAP fulfillment.                                 |
+| Pickup minimum subtotal   | Applies the pickup threshold before fees.                             |
+| Delivery minimum subtotal | Applies the separate delivery threshold before fees.                  |
+| Delivery fee              | Applies only to delivery and is preserved in order snapshots.         |
+| Auto-accept               | Starts new orders as pending or accepted.                             |
+
+## Run locally
+
+Prerequisites: **Node.js 24.16+ within Node 24, pnpm 11.25, Git and Docker Desktop with its Linux engine running.** Local ordering and ordinary tests need no Cloudflare account or model API key.
 
 ```powershell
 git clone --branch main https://github.com/Abhi-red/odyssey-application.git
 cd odyssey-application
-```
-
-For an existing clone:
-
-```powershell
-git fetch origin
-git switch main
-git pull --ff-only origin main
-```
-
-## Install and run
-
-Prerequisites: Node.js 24.16+ within Node 24, pnpm 11.25, Git, and Docker Desktop
-with its Linux engine running. Local ordering and ordinary tests need no Cloudflare
-account or model key. Live assistant chat requires access/credits for the selected provider; Anthropic is the default, with OpenAI compatibility retained.
-
-```powershell
 pnpm install --frozen-lockfile
 pnpm setup:local
 pnpm dev
 ```
 
-Open http://localhost:5173. The API runs at http://localhost:8787 and publishes
-its contract at http://localhost:8787/openapi.json.
+- **Web panel:** http://localhost:5173
+- **API:** http://localhost:8787
+- **OpenAPI:** http://localhost:8787/openapi.json
 
-`setup:local` creates missing environment files, starts the two PostgreSQL services,
-checks connectivity, applies Drizzle migrations, seeds two restaurants with menus,
-customers and historical orders, and generates the OpenAPI contract and Orval
-client. Repeating setup preserves existing operator changes and orders.
+Setup creates missing local environment files, starts PostgreSQL, runs migrations, seeds two restaurants with menus/customers/historical orders, and generates the frontend client. Repeating setup preserves existing operator changes and orders.
 
-The panel supports editing all ten ordering settings, creating/updating menu items,
-reviewing quotes, submitting orders, and inspecting order snapshots/history and
-valid lifecycle actions. The Assistant tab supports live-data diagnosis, scoped
-conversations, settings/order proposals, explicit confirmation, and tool/outcome
-inspection. Use the demo restaurant selector to switch bearer tokens.
-Additional customer/menu operations are documented as API examples.
+### Try the panel
 
-## Demo credentials
+1. Select a demo restaurant. Each selection uses a separate server-scoped bearer token.
+2. Open **Settings** to change availability, hours, minimums and fees; use **Menu** to manage items.
+3. In **Orders**, choose a customer and items, obtain a quote, review it and submit. Inspect the resulting snapshot/history and available actions.
+4. In **Assistant**, diagnose delivery or request a change. Review the exact proposal before selecting **Confirm and apply** or **Reject proposal**.
 
-| Restaurant      | Demo bearer token     | Starting configuration                                           |
-| --------------- | --------------------- | ---------------------------------------------------------------- |
-| Odyssey Kitchen | `demo-restaurant-one` | Europe/Berlin; pickup and delivery; manual acceptance            |
-| Harbour Bowl    | `demo-restaurant-two` | America/New_York; pickup enabled, delivery disabled; auto-accept |
+| Restaurant      | Demo bearer token     | Initial configuration                              |
+| --------------- | --------------------- | -------------------------------------------------- |
+| Odyssey Kitchen | `demo-restaurant-one` | Europe/Berlin; pickup/delivery; manual acceptance. |
+| Harbour Bowl    | `demo-restaurant-two` | America/New_York; pickup only; auto-accept.        |
 
-These are public local demo tokens. Each token maps server-side to one restaurant;
-request IDs never grant access to another restaurant. The demo observes real local
-opening hours, so quote creation may be rejected at the current time. Change hours
-and preparation time through Settings to explore eligibility.
+These are public local demo tokens. The demo uses real opening hours: adjust hours/preparation in Settings if the current fulfillment time is closed. Customer and other API operations have [copyable examples](docs/ordering-api-examples.md).
 
-## Commands
+## Configure live AI chat
 
-```powershell
-pnpm stack:check      # Installed tools and dependency resolution
-pnpm db:check         # Verify development/test PostgreSQL connections
-pnpm db:generate      # Generate a migration after changing Drizzle models
-pnpm db:migrate       # Apply development database migrations
-pnpm db:seed          # Repeatable, non-resetting demo seed
-pnpm api:generate     # Export OpenAPI and regenerate the Orval client
-pnpm typecheck
-pnpm lint
-pnpm format:check
-pnpm test             # Real PostgreSQL ordering/assistant + credential-free SDK tests
-pnpm build            # Worker dry-run bundle and Vite production build
-pnpm check            # Types, lint, formatting, tests, builds
-pnpm browser:install  # Download Chromium into ignored workspace cache
-pnpm test:browser     # Isolated Worker + panel + PostgreSQL browser test
-pnpm assistant:demo --confirm-demo # Separate genuine-model evaluation; needs API credits
-pnpm smoke            # Readiness smoke check with pnpm dev running
-pnpm db:stop          # Stop project containers, preserving development data
-```
+**Tested provider/model:** Anthropic Messages API through AI SDK, `claude-haiku-5-5`.
 
-Run commands from the repository root. Ordinary tests use no model credentials.
-`pnpm test:browser` starts its own Worker on 8788 and Vite on 5174 and stops them
-afterward; neither port may already be in use. Run it after `pnpm test`, since both
-use the same dedicated test database. Browser fixtures change only that database.
-
-The GitHub Actions workflow runs setup, contract-drift checks, the combined checks,
-and the browser workflow on pushes and pull requests. Local check results and
-remote CI status are separate evidence.
-
-## Database and environment
-
-Development PostgreSQL binds to `127.0.0.1:54329`, database `odyssey`, with a persistent
-Docker volume. Tests use separate `127.0.0.1:54330`, database `odyssey_test`, with
-volatile storage. PostgreSQL and psql run in Docker; no native install is required.
-Tests refuse the development database and use committed fixtures with an injected
-clock, including separate sessions for concurrent operations.
-
-Root `.env` configures database scripts; `apps/api/.dev.vars` configures the local
-Worker. `.env.example` and `.dev.vars.example` contain public local credentials.
-Actual environment files, browser binaries, dependencies and builds are ignored.
-Browser tests generate an ignored `.dev.vars.smoke` bound only to the test database.
-
-For live chat, configure the provider in ignored `apps/api/.dev.vars`; for the
-separate evaluation command use the ignored root `.env`:
+Set these values in both ignored local files: root `.env` for the model demo and `apps/api/.dev.vars` for the Worker. Restart the API after changing its environment.
 
 ```dotenv
 AI_PROVIDER=anthropic
@@ -119,50 +74,68 @@ ANTHROPIC_API_KEY=your-local-key
 ANTHROPIC_MODEL=claude-haiku-5-5
 ```
 
-Anthropic is an allowed provider choice under the assignment. The default model
-ID is documented by [Anthropic](https://platform.claude.com/docs/en/models/haiku-5-5/overview).
-Keep the actual key local; never commit it. Existing Anthropic credits are being
-used without purchases, auto-reload changes or billing changes. Successful live evaluation is recorded separately in docs/assistant-verification.md.
+Keep the actual key local. Live calls consume provider credits; ordinary tests do not. OpenAI compatibility is available with `AI_PROVIDER=openai`, `OPENAI_API_KEY` and `OPENAI_MODEL` (default `gpt-6.1-terra`); successful real-model verification used Anthropic.
 
-OpenAI compatibility is retained with `AI_PROVIDER=openai`, `OPENAI_API_KEY` and
-`OPENAI_MODEL` (default `gpt-6.1-terra`). Its earlier genuine attempt returned
-`429 credit_balance_exhausted`; successful OpenAI verification was deferred.
-Anthropic evaluation now passed with claude-haiku-5-5 after replacing an invalid local key. Genuine traces cover diagnosis, exact confirmed settings changes, order cancellation and clarification. The historical authentication failure remains recorded separately. No provider fallback spends another provider's credits silently. Exact model usage cost was not measured; no purchases or billing changes were made.
+## Run verification
 
-`pnpm assistant:demo --confirm-demo` uses only the guarded test database and real
-provider calls. It checks actual diagnosis, exact settings proposal/confirmation,
-order cancellation, and clarification, then writes sanitized JSON traces. The
-flag explicitly authorizes only the fixture operations after their exact payloads
-are independently checked by the demo harness; it is not model-generated approval.
-Do not run this command concurrently with ordinary tests or browser tests.
-Genuine traces are in `traces/diagnosis.json`, `traces/confirmed-mutation.json`, `traces/order-management.json` and `traces/clarification.json`. The historical `traces/provider-failure.json` records the earlier authentication failure.
+With Docker running, execute from the repository root:
 
-All ordinary tests inject scripted model responses or a fake HTTP transport, never
-call a real model, and assert PostgreSQL state and outcomes. Browser tests explicitly
-clear provider credentials and verify missing-configuration behavior without cost.
+```powershell
+pnpm check            # Types, lint, formatting, 91 tests and both builds
+pnpm browser:install  # Install Chromium once into the ignored local cache
+pnpm test:browser     # Six browser workflows using isolated PostgreSQL
+```
 
-## Architecture and policies
+The ordinary tests use real PostgreSQL with scripted models or injected fake SDK transports. No external model calls or model credentials are required. Run ordinary and browser suites **sequentially** because they share the dedicated test database.
 
-Drizzle models originate in `packages/db`. The `packages/domain` ordering service
-owns validation, eligibility, pricing, snapshots, idempotency and lifecycle rules;
-HTTP routes and assistant tools call it with restaurant scope derived from
-authentication. Node-only migrations/seeds are exported
-separately from the Worker-safe database entry point.
+| Environment | Address                        | Storage                                            |
+| ----------- | ------------------------------ | -------------------------------------------------- |
+| Development | `127.0.0.1:54329/odyssey`      | Persistent Docker volume.                          |
+| Tests       | `127.0.0.1:54330/odyssey_test` | Separate PostgreSQL service with volatile storage. |
 
-All writes serialize on their restaurant row inside PostgreSQL transactions.
-Settings, menu and order actions also require observed versions, returning 409 on
-stale state. Order/history reads use a consistent snapshot. This favors a clear,
-reliable assignment implementation over maximum per-restaurant write throughput.
+Test guards reject the development database. Browser tests start their own Worker on **8788** and panel on **5174**, clear Worker model credentials and stop those servers afterward. These ports must be free.
 
-Assistant tools can inspect, diagnose, clarify and create proposals; no tool can
-confirm or execute a mutation. A separate authenticated confirmation endpoint loads
-the exact stored proposal, revalidates current rules/version, and commits the domain
-mutation and saved outcome in one transaction. Proposals expire after ten minutes;
-stale proposals require a new review. Confirmation replay returns the saved outcome.
-Model execution has a six-round/twelve-call cap, per-tool limits, a thirty-second
-model/tool deadline, and bounded PostgreSQL lock/statement waits.
+The six published verification scenarios are covered: eligibility blockers and actual diagnosis; changes after quoting; retry safety; cross-restaurant isolation; ambiguity/unconfirmed/exactly confirmed changes; and honest tool failure handling. Assertions check persisted state and invariants. [Scenario-to-test mapping](docs/step4-verification.md).
 
-See [ordering policies](docs/ordering-policy.md), [API examples](docs/ordering-api-examples.md),
-[engineering note](docs/engineering-note.md), and [requirements evidence](docs/requirements-matrix.md).
-Assistant tool boundaries are in [assistant policy](docs/assistant-policy.md); the selected advanced challenge is audited in [concurrency verification](docs/concurrency-verification.md).
-The six required verification scenarios and fresh-source reproduction scope are mapped in [Step 4 verification](docs/step4-verification.md). Team roles and review gates are recorded in [AGENTS.md](AGENTS.md).
+### Separate genuine-model evaluation
+
+```powershell
+pnpm assistant:demo --confirm-demo
+```
+
+This command uses the isolated test database and real provider credits. It checks diagnosis, the exact delivery minimum **€20** and fee **€3.50** change with pickup preserved, order inspection/cancellation, and clarification. The flag explicitly confirms only independently checked fixture operations. Run it separately from ordinary/browser tests.
+
+Existing genuine results: [diagnosis](traces/diagnosis.json), [confirmed settings change](traces/confirmed-mutation.json), [order cancellation](traces/order-management.json), [clarification](traces/clarification.json). Browser chat uses a clearly labeled scripted model with real orchestration/PostgreSQL; genuine model behavior is evidenced by these separate traces.
+
+## Deliverables: where to find everything
+
+| Deliverable                                            | File or folder                                                                                                                                                                          |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Setup, run and test instructions                       | This README.                                                                                                                                                                            |
+| Schema, migrations and seed data                       | [Drizzle schema](packages/db/src/schema.ts), [migrations](packages/db/migrations), [two-restaurant seed data](packages/db/src/setup.ts).                                                |
+| Generated contracts                                    | [OpenAPI](packages/api-client/openapi.json), [Orval-generated client/types](packages/api-client/src/generated/odyssey.ts).                                                              |
+| Tests and database isolation                           | [Integration/SDK tests](tests), [browser tests](e2e), [database guard](tests/helpers/ordering-database.ts), [Compose services](compose.yaml).                                           |
+| Genuine agent traces                                   | [Diagnosis](traces/diagnosis.json), [confirmed mutation](traces/confirmed-mutation.json), [clarification](traces/clarification.json), [order management](traces/order-management.json). |
+| Decisions, limitations, time and coding-agent examples | [Short engineering note](docs/engineering-note.md). **Approximate total: 3 hours**, provided by the project owner.                                                                      |
+| Assumptions and business policies                      | [Ordering policy](docs/ordering-policy.md), [assistant policy](docs/assistant-policy.md).                                                                                               |
+| Complete fulfillment/evidence checklist                | [Final deliverables checklist](docs/final-deliverables-checklist.md).                                                                                                                   |
+
+### Useful maintenance commands
+
+```powershell
+pnpm api:generate  # Regenerate OpenAPI and the frontend client
+pnpm db:migrate    # Apply development migrations
+pnpm db:seed       # Repeatable seed without resetting operator data
+pnpm db:check      # Verify both database connections
+pnpm stack:check   # Check installed tools and dependencies
+pnpm smoke         # Readiness check while pnpm dev is running
+pnpm db:stop       # Stop containers, preserving development data
+```
+
+## Engineering summary and limits
+
+The stack is TypeScript, pnpm, Hono on Cloudflare Workers, PostgreSQL, Drizzle/drizzle-zod, OpenAPI/Orval, React/Mantine and AI SDK. Drizzle owns persisted models; one domain layer owns eligibility, prices, snapshots, lifecycle and retries.
+
+Money is EUR integer cents; ordering is ASAP-only. Opening windows are opening-inclusive/closing-exclusive, with overnight and DST behavior documented and tested. Changed quoted totals require a new review. Proposals expire after ten minutes and are never silently rebased. Writes serialize per restaurant, favoring clarity over maximum throughput. Model execution and database waits are bounded.
+
+Local deployment is supported. Production hosting/load testing and the two unselected advanced challenges are outside scope. Model output remains probabilistic; passing examples do not establish correctness for every possible input. Real API keys and environment files are ignored; example PostgreSQL passwords and demo tokens are public local-development values.
