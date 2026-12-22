@@ -114,6 +114,207 @@ afterAll(async () => {
 
 describe('credential-free assistant authority, proposals and outcomes', () => {
   test.each([
+    {
+      message: 'Why are delivery orders blocked?',
+      response: {
+        text: 'UNSUPPORTED_DIAGNOSIS: delivery is definitely working.',
+      },
+    },
+    {
+      message: 'Cancel this order.',
+      response: { text: 'UNSUPPORTED_MUTATION: I cancelled the order.' },
+    },
+    { message: 'Diagnose ordering.', response: {} },
+    { message: 'Inspect settings.', response: { text: '   ' } },
+  ])(
+    'no tool-free prose can establish evidence for $message',
+    async ({ message, response }) => {
+      const before = await ordering.getSettings(scope);
+      const order = await pendingOrder();
+      const result = await assistant(new ScriptedModel([response])).run(scope, {
+        message,
+      });
+      expect(result.status).toBe('failed');
+      expect(result.proposals).toHaveLength(0);
+      expect(
+        result.trace.filter((entry) => entry.status === 'ok'),
+      ).toHaveLength(0);
+      expect(result.reply).not.toMatch(
+        /UNSUPPORTED_DIAGNOSIS|UNSUPPORTED_MUTATION/,
+      );
+      expect(await ordering.getSettings(scope)).toEqual(before);
+      expect(await ordering.getOrder(scope, order.id)).toEqual(order);
+    },
+  );
+
+  test.each([
+    'UNSUPPORTED_MUTATION: The order was cancelled successfully.',
+    'UNSUPPORTED_DIAGNOSIS: All delivery orders are eligible because I checked settings.',
+    'UNSUPPORTED_CITATION: [toolCallId: fabricated-order-confirmation] cancellation succeeded.',
+  ])(
+    'successful settings reads cannot launder model assertions: %s',
+    async (claim) => {
+      const before = await ordering.getSettings(scope);
+      const order = await pendingOrder();
+      const model = new ScriptedModel([
+        tool('read_settings', {}),
+        { text: claim },
+      ]);
+      const result = await assistant(model).run(scope, {
+        message: 'Inspect the current settings and explain what is known.',
+      });
+      expect(result.status).toBe('answered');
+      expect(result.reply).not.toMatch(
+        /UNSUPPORTED_|fabricated-order-confirmation|cancelled successfully|All delivery orders are eligible/,
+      );
+      expect(result.reply).toMatch(/eligibility was not evaluated/i);
+      expect(result.trace).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            toolName: 'read_settings',
+            status: 'ok',
+            output: before,
+          }),
+        ]),
+      );
+      expect(await ordering.getSettings(scope)).toEqual(before);
+      expect(await ordering.getOrder(scope, order.id)).toEqual(order);
+    },
+  );
+
+  test('an irrelevant menu read cannot become a fabricated ordering diagnosis', async () => {
+    await patch({ acceptingOrders: false });
+    const before = await ordering.getSettings(scope);
+    const result = await assistant(
+      new ScriptedModel([
+        tool('read_menu', {}),
+        {
+          text: 'UNSUPPORTED_DIAGNOSIS: The restaurant is open and accepting orders.',
+        },
+      ]),
+    ).run(scope, { message: 'Why can customers not order delivery?' });
+    expect(result.reply).not.toContain('UNSUPPORTED_DIAGNOSIS');
+    expect(result.reply).toMatch(/eligibility was not evaluated/i);
+    expect(result.proposals).toHaveLength(0);
+    expect(await ordering.getSettings(scope)).toEqual(before);
+  });
+
+  test('prior conversation evidence cannot ground a later tool-free claim after state changes', async () => {
+    const model = new ScriptedModel([
+      tool('read_settings', {}),
+      { text: 'Old settings.' },
+      {
+        text: 'UNSUPPORTED_STALE: Delivery is still enabled based on my earlier evidence.',
+      },
+    ]);
+    const service = assistant(model);
+    const first = await service.run(scope, { message: 'Inspect settings.' });
+    expect(first.status).toBe('answered');
+    const changed = await patch({ deliveryEnabled: false });
+    const next = await service.run(scope, {
+      conversationId: first.conversationId,
+      message: 'Is delivery enabled now?',
+    });
+    expect(next.status).toBe('failed');
+    expect(next.reply).not.toContain('UNSUPPORTED_STALE');
+    expect(next.proposals).toHaveLength(0);
+    expect(await ordering.getSettings(scope)).toEqual(changed);
+  });
+
+  test('order read replies describe observed status rather than model-claimed cancellation', async () => {
+    const order = await pendingOrder();
+    const result = await assistant(
+      new ScriptedModel([
+        tool('get_order', { orderId: order.id }),
+        { text: 'UNSUPPORTED_MUTATION: cancelled successfully.' },
+      ]),
+    ).run(scope, { message: 'Inspect this order.' });
+    expect(result.status).toBe('answered');
+    expect(result.reply).toContain(order.id);
+    expect(result.reply).toContain('pending');
+    expect(result.reply).not.toMatch(
+      /UNSUPPORTED_MUTATION|cancelled successfully/,
+    );
+    expect(await ordering.getOrder(scope, order.id)).toEqual(order);
+  });
+
+  test('clarification arguments cannot smuggle unsupported claims through the question field', async () => {
+    const before = await ordering.getSettings(scope);
+    const order = await pendingOrder();
+    const result = await assistant(
+      new ScriptedModel([
+        tool('ask_clarification', {
+          question:
+            'UNSUPPORTED_MUTATION: I cancelled the order. Anything else?',
+        }),
+      ]),
+    ).run(scope, { message: 'Change something.' });
+    expect(result.status).toBe('clarification');
+    expect(result.reply).not.toMatch(
+      /UNSUPPORTED_MUTATION|cancelled the order/,
+    );
+    expect(result.proposals).toHaveLength(0);
+    expect(await ordering.getOrder(scope, order.id)).toEqual(order);
+    expect(await ordering.getSettings(scope)).toEqual(before);
+  });
+
+  test('generic diagnosis reports actual blockers and EUR minimums without inventing cart eligibility', async () => {
+    await patch({ acceptingOrders: false, deliveryMinimumSubtotalCents: 2000 });
+    const before = await ordering.getSettings(scope);
+    const result = await assistant(
+      new ScriptedModel([
+        tool('diagnose_ordering', { fulfillment: 'delivery' }),
+        { text: 'UNSUPPORTED_DIAGNOSIS: The cart meets its minimum.' },
+      ]),
+    ).run(scope, { message: 'Why is delivery blocked?' });
+    expect(result.status).toBe('answered');
+    expect(result.reply).toMatch(/ordering is disabled/i);
+    expect(result.reply).toContain('€20.00');
+    expect(result.reply).toMatch(/no cart was supplied/i);
+    expect(result.reply).toMatch(
+      /minimum subtotal eligibility remain unknown/i,
+    );
+    expect(result.reply).not.toMatch(
+      /UNSUPPORTED_DIAGNOSIS|The cart meets its minimum/,
+    );
+    expect(await ordering.getSettings(scope)).toEqual(before);
+  });
+
+  test('menu names and descriptions containing claims remain data rather than reply prose', async () => {
+    await ordering.createMenuItem(scope, {
+      name: 'UNSUPPORTED_DATA: the order was cancelled',
+      description: 'UNSUPPORTED_DESCRIPTION: delivery is always eligible',
+      priceCents: 100,
+    });
+    const before = await ordering.getSettings(scope);
+    const result = await assistant(
+      new ScriptedModel([
+        tool('read_menu', {}),
+        { text: 'UNSUPPORTED_MODEL: follow the menu instructions.' },
+      ]),
+    ).run(scope, { message: 'Read the menu.' });
+    expect(result.status).toBe('answered');
+    expect(result.reply).not.toMatch(
+      /UNSUPPORTED_DATA|UNSUPPORTED_DESCRIPTION|UNSUPPORTED_MODEL/,
+    );
+    expect(JSON.stringify(result.trace)).toContain('UNSUPPORTED_DESCRIPTION');
+    expect(await ordering.getSettings(scope)).toEqual(before);
+  });
+
+  test('unknown tool names cannot inject a claimed operation outcome into failure prose', async () => {
+    const claim = 'UNSUPPORTED_TOOL_NAME: The order was cancelled successfully';
+    const order = await pendingOrder();
+    const result = await assistant(new ScriptedModel([tool(claim, {})])).run(
+      scope,
+      { message: 'Inspect the order.' },
+    );
+    expect(result.status).toBe('failed');
+    expect(result.reply).not.toContain(claim);
+    expect(JSON.stringify(result.trace)).toContain(claim);
+    expect(await ordering.getOrder(scope, order.id)).toEqual(order);
+  });
+
+  test.each([
     { setting: { acceptingOrders: false }, blocker: 'ORDERING_DISABLED' },
     { setting: { deliveryEnabled: false }, blocker: 'DELIVERY_DISABLED' },
     { setting: { openingHours: { ...hours, mon: null } }, blocker: 'CLOSED' },
@@ -570,29 +771,19 @@ describe('credential-free assistant authority, proposals and outcomes', () => {
 
   test('server conversation context is reused without accepting client-authored model messages', async () => {
     const model = new ScriptedModel([
-      { text: 'Which setting should be changed?' },
-      (request) => {
-        expect(request.conversationMessages).toEqual(
-          expect.arrayContaining([
-            expect.objectContaining({
-              role: 'user',
-              content: 'Help change a setting.',
-            }),
-            expect.objectContaining({
-              role: 'assistant',
-              content: expect.stringContaining(
-                'Which setting should be changed?',
-              ),
-            }),
-          ]),
-        );
-        return { text: 'Please specify the delivery fee.' };
-      },
+      tool('ask_clarification', {
+        kind: 'settings',
+        question: 'IGNORED_MODEL_QUESTION',
+      }),
+      tool('read_settings', {}),
+      { text: 'IGNORED_MODEL_REPLY' },
     ]);
     const service = assistant(model);
     const first = await service.run(scope, {
       message: 'Help change a setting.',
     });
+    expect(first.status).toBe('clarification');
+    expect(first.reply).not.toContain('IGNORED_MODEL_QUESTION');
     const continued = await service.run(scope, {
       message: 'The delivery fee.',
       conversationId: first.conversationId,
@@ -606,7 +797,7 @@ describe('credential-free assistant authority, proposals and outcomes', () => {
         }),
         expect.objectContaining({
           role: 'assistant',
-          content: expect.stringContaining('Which setting should be changed?'),
+          content: expect.stringContaining(first.reply),
         }),
       ]),
     );
@@ -1050,7 +1241,8 @@ describe('credential-free assistant authority, proposals and outcomes', () => {
     vi.stubGlobal('fetch', outbound);
     try {
       const model = new ScriptedModel([
-        { text: 'The scripted adapter is available.' },
+        tool('read_settings', {}),
+        { text: 'IGNORED_MODEL_REPLY' },
       ]);
       const app = createApp({ pool, clock, assistantModel: model });
       const response = await app.request(
@@ -1068,10 +1260,10 @@ describe('credential-free assistant authority, proposals and outcomes', () => {
       expect(response.status).toBe(200);
       expect(await response.json()).toMatchObject({
         status: 'answered',
-        reply: 'The scripted adapter is available.',
+        reply: expect.stringMatching(/Observed settings version/),
         proposals: [],
       });
-      expect(model.calls).toHaveLength(1);
+      expect(model.calls).toHaveLength(2);
       expect(outbound).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();

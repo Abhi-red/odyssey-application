@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { clarificationKinds } from './responses';
 import {
   settingsPatchSchema,
   orderActions,
@@ -141,7 +142,12 @@ export const toolDefinitions = {
   },
   ask_clarification: {
     description:
-      'Ask a specific question when intent is ambiguous. Do not propose guessed changes.',
-    inputSchema: z.object({ question: z.string().min(1).max(1000) }).strict(),
+      'Request clarification when intent is ambiguous. Select kind for a server-owned question; any legacy question text is ignored. Do not propose guessed changes.',
+    inputSchema: z
+      .object({
+        kind: z.enum(clarificationKinds).optional(),
+        question: z.string().min(1).max(1000).optional(),
+      })
+      .strict(),
   },
 };

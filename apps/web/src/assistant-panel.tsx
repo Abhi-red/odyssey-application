@@ -336,6 +336,11 @@ export function AssistantPanel({
                     <summary>
                       Tool calls and results ({entry.trace.length})
                     </summary>
+                    <Text size="xs" c="dimmed">
+                      Tool names and inputs are model-supplied requests. They
+                      may contain unverified text. Server results record
+                      observed facts or errors.
+                    </Text>
                     {entry.trace.map((trace, index) => (
                       <div key={`${trace.toolCallId}:${index}`}>
                         <Text size="sm" fw={600}>

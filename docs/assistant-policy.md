@@ -1,6 +1,6 @@
 # Assistant policy
 
-The assistant uses Anthropic `claude-haiku-5-5` through AI SDK; explicit OpenAI configuration remains available. Current verification includes 91 tests, six browser workflows and genuine model traces. See [assistant verification](assistant-verification.md) for provenance and [tested main CI](https://github.com/Abhi-red/odyssey-application/actions/runs/51148917773) for `ce7fe8c`.
+The assistant uses Anthropic claude-haiku-5-5 through AI SDK; explicit OpenAI configuration remains available. Current response-grounding verification passed 106 tests, six browser workflows and all static/build gates locally. The four preserved genuine model traces are pre-guard historical evidence, not a new paid evaluation. See [assistant verification](assistant-verification.md) for scope and provenance.
 
 ## Authority and confirmation
 
@@ -34,3 +34,13 @@ Deterministic injected models and fake provider transports need no model credent
 Six browser workflows cover the interface. Browser chat alone delegates to the actual Node app with a scripted model and PostgreSQL; reads/confirmation use the Worker. This is orchestration/UI coverage, not genuine-model browser evidence.
 
 The separate `pnpm assistant:demo --confirm-demo` command guards the isolated test database and confirms only independently checked fixture proposals. Its genuine [diagnosis](../traces/diagnosis.json), [confirmed mutation](../traces/confirmed-mutation.json), [clarification](../traces/clarification.json) and [order management](../traces/order-management.json) traces are preserved separately from scripted tests. Current provider selection, keys/model environment variables and commands are documented in README. No silent provider fallback occurs.
+
+## Code-owned response grounding
+
+Final operator summaries are owned by server code and derived only from successful, scoped tool outputs from the current run. Model final prose is discarded. A tool-free answer fails with an evidence-required outcome; prior conversation context alone cannot establish current settings or eligibility.
+
+Diagnosis uses fixed messages selected by recognized blocker codes and explicit cart/no-cart caveats. Stored names/descriptions and tool-provided message text must not become authoritative diagnosis prose. Non-diagnostic reads report what was inspected and say eligibility was not assessed. A proposal remains proposed; no summary may invent mutation completion.
+
+Clarification accepts an optional bounded kind enum and returns a fixed code-selected question, ignoring model-authored question text. Existing authenticated confirmation is the only execution path. Tool traces remain inspectable data, separate from trusted summaries.
+
+Source review found no remaining blocker. Coordinator reports targeted assistant/reply regressions passed 51/51 and full pnpm check passed 106/106 tests plus recursive types/lint/format/both builds. The current six-browser run passed 6/6 in 34.4 seconds, including code-owned chat facts and fixed clarification. Existing four genuine traces are preserved as historical provider evidence; no new paid model evaluation is claimed or required for this change's deterministic verification.
