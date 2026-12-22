@@ -122,7 +122,7 @@ export const toolDefinitions = {
   },
   propose_settings: {
     description:
-      'Propose exact changes; this does not execute. Operator confirmation is required.',
+      'Create the persisted proposal for exact settings changes clearly requested by the operator. After inspecting settings, call this without asking preliminary permission to prepare a proposal. This does not execute changes; the UI separately requires confirmation of this exact proposal.',
     inputSchema: z
       .object({
         patch: settingsPatchSchema.refine(
@@ -134,7 +134,7 @@ export const toolDefinitions = {
   },
   propose_order_action: {
     description:
-      'Propose a valid order action without executing. Operator confirmation required.',
+      'Create a persisted proposal for the valid order action clearly requested by the operator. After inspecting the order, call this without asking preliminary permission to prepare a proposal. This does not execute the action; the UI separately requires confirmation of this exact proposal.',
     inputSchema: z
       .object({ orderId: z.string().uuid(), action: z.enum(orderActions) })
       .strict(),

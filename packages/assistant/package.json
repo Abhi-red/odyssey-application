@@ -13,6 +13,7 @@
     "@odyssey/domain": "workspace:*",
     "ai": "7.1.17",
     "@ai-sdk/openai": "4.0.143",
+    "@ai-sdk/anthropic": "4.0.127",
     "zod": "4.6.7"
   },
   "devDependencies": {

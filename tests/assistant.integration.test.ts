@@ -5,6 +5,7 @@ import {
   describe,
   expect,
   test,
+  vi,
 } from 'vitest';
 import { migrateDatabase, seedDatabase } from '../packages/db/src/setup.js';
 import { createOrderingService } from '../packages/domain/src/index.js';
@@ -826,6 +827,89 @@ describe('credential-free assistant authority, proposals and outcomes', () => {
     expect(await ordering.listOrders(scope)).toEqual(beforeOrders);
     expect(await service.listProposals(scope)).toHaveLength(0);
     expect(requests).toBe(1);
+  });
+
+  test.each([
+    {
+      env: {
+        AI_PROVIDER: 'unsupported',
+        OPENAI_API_KEY: 'quality-fake-openai-key',
+        ANTHROPIC_API_KEY: 'quality-fake-anthropic-key',
+      },
+      code: 'MODEL_CONFIGURATION_ERROR',
+    },
+    {
+      env: {
+        AI_PROVIDER: 'anthropic',
+        OPENAI_API_KEY: 'quality-fake-openai-key',
+      },
+      code: 'ASSISTANT_NOT_CONFIGURED',
+    },
+  ])(
+    'HTTP provider selection rejects $code without trying another provider',
+    async ({ env, code }) => {
+      const outbound = vi.fn(async () => {
+        throw new Error('Unexpected outbound provider request');
+      });
+      vi.stubGlobal('fetch', outbound);
+      try {
+        const before = await ordering.getSettings(scope);
+        const app = createApp({ pool, clock });
+        const response = await app.request(
+          '/api/assistant/chat',
+          {
+            method: 'POST',
+            headers: {
+              authorization: 'Bearer demo-restaurant-one',
+              'content-type': 'application/json',
+            },
+            body: JSON.stringify({ message: 'Read settings.' }),
+          },
+          env,
+        );
+        expect(response.status).toBe(503);
+        expect(await response.json()).toMatchObject({ error: { code } });
+        expect(outbound).not.toHaveBeenCalled();
+        expect(await ordering.getSettings(scope)).toEqual(before);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
+
+  test('an explicit injected model remains credential-free under Anthropic route configuration', async () => {
+    const outbound = vi.fn(async () => {
+      throw new Error('Unexpected outbound provider request');
+    });
+    vi.stubGlobal('fetch', outbound);
+    try {
+      const model = new ScriptedModel([
+        { text: 'The scripted adapter is available.' },
+      ]);
+      const app = createApp({ pool, clock, assistantModel: model });
+      const response = await app.request(
+        '/api/assistant/chat',
+        {
+          method: 'POST',
+          headers: {
+            authorization: 'Bearer demo-restaurant-one',
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({ message: 'Hello.' }),
+        },
+        { AI_PROVIDER: 'anthropic' },
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({
+        status: 'answered',
+        reply: 'The scripted adapter is available.',
+        proposals: [],
+      });
+      expect(model.calls).toHaveLength(1);
+      expect(outbound).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   test('HTTP confirmation is authenticated, scoped and cannot replace persisted proposal payload', async () => {

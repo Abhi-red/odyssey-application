@@ -4,7 +4,7 @@
 
 A configurable restaurant ordering backend and AI operations assistant with a
 minimal operator panel. Ordering and assistant orchestration are implemented;
-successful real-model evaluation remains pending API credits.
+genuine Anthropic evaluation passed with claude-haiku-5-5 and sanitized traces are supplied. Current checks pass 87 tests, type/lint/format checks and both builds.
 
 ## Install and run
 
@@ -89,12 +89,24 @@ Worker. `.env.example` and `.dev.vars.example` contain public local credentials.
 Actual environment files, browser binaries, dependencies and builds are ignored.
 Browser tests generate an ignored `.dev.vars.smoke` bound only to the test database.
 
-For live chat, set `OPENAI_API_KEY` and optionally `OPENAI_MODEL` in the ignored
-`apps/api/.dev.vars` file. For the separate evaluation command, set them in root
-`.env`. The default requested model is `gpt-6.1-terra`, using the Responses API.
-Successful behavior with this model has not yet been established: the genuine
-attempt returned `429 credit_balance_exhausted`. The user deferred successful
-real-model verification. Never commit an API key.
+For live chat, configure the provider in ignored `apps/api/.dev.vars`; for the
+separate evaluation command use the ignored root `.env`:
+
+```dotenv
+AI_PROVIDER=anthropic
+ANTHROPIC_API_KEY=your-local-key
+ANTHROPIC_MODEL=claude-haiku-5-5
+```
+
+Anthropic is an allowed provider choice under the assignment. The default model
+ID is documented by [Anthropic](https://platform.claude.com/docs/en/models/haiku-5-5/overview).
+Keep the actual key local; never commit it. Existing Anthropic credits are being
+used without purchases, auto-reload changes or billing changes. Successful live evaluation is recorded separately in docs/assistant-verification.md.
+
+OpenAI compatibility is retained with `AI_PROVIDER=openai`, `OPENAI_API_KEY` and
+`OPENAI_MODEL` (default `gpt-6.1-terra`). Its earlier genuine attempt returned
+`429 credit_balance_exhausted`; successful OpenAI verification was deferred.
+Anthropic evaluation now passed with claude-haiku-5-5 after replacing an invalid local key. Genuine traces cover diagnosis, exact confirmed settings changes, order cancellation and clarification. The historical authentication failure remains recorded separately. No provider fallback spends another provider's credits silently. Exact model usage cost was not measured; no purchases or billing changes were made.
 
 `pnpm assistant:demo --confirm-demo` uses only the guarded test database and real
 provider calls. It checks actual diagnosis, exact settings proposal/confirmation,
@@ -102,8 +114,7 @@ order cancellation, and clarification, then writes sanitized JSON traces. The
 flag explicitly authorizes only the fixture operations after their exact payloads
 are independently checked by the demo harness; it is not model-generated approval.
 Do not run this command concurrently with ordinary tests or browser tests.
-Required successful-model traces are still pending; `traces/provider-failure.json`
-records only the observed genuine provider error and does not substitute for them.
+Genuine traces are in `traces/diagnosis.json`, `traces/confirmed-mutation.json`, `traces/order-management.json` and `traces/clarification.json`. The historical `traces/provider-failure.json` records the earlier authentication failure.
 
 All ordinary tests inject scripted model responses or a fake HTTP transport, never
 call a real model, and assert PostgreSQL state and outcomes. Browser tests explicitly

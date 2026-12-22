@@ -19,6 +19,9 @@ export type ApiEnvironment = {
     DATABASE_URL?: string;
     OPENAI_API_KEY?: string;
     OPENAI_MODEL?: string;
+    AI_PROVIDER?: string;
+    ANTHROPIC_API_KEY?: string;
+    ANTHROPIC_MODEL?: string;
   };
   Variables: {
     ordering: ReturnType<typeof createOrderingService>;
@@ -124,6 +127,21 @@ export function createApp(
       context.set('restaurantScope', await ordering.authenticate(match[1]));
       context.set('ordering', ordering);
       if (context.req.path.startsWith('/api/assistant/')) {
+        const provider = context.env?.AI_PROVIDER || 'openai';
+        if (provider !== 'openai' && provider !== 'anthropic')
+          throw new DomainError(
+            'MODEL_CONFIGURATION_ERROR',
+            'AI_PROVIDER must be openai or anthropic.',
+            503,
+          );
+        const apiKey =
+          provider === 'anthropic'
+            ? context.env?.ANTHROPIC_API_KEY
+            : context.env?.OPENAI_API_KEY;
+        const model =
+          provider === 'anthropic'
+            ? context.env?.ANTHROPIC_MODEL
+            : context.env?.OPENAI_MODEL;
         context.set(
           'assistant',
           createAssistantService({
@@ -133,12 +151,9 @@ export function createApp(
               ? { modelAdapter: options.assistantModel }
               : {}),
             modelConfig: {
-              ...(context.env?.OPENAI_API_KEY
-                ? { apiKey: context.env.OPENAI_API_KEY }
-                : {}),
-              ...(context.env?.OPENAI_MODEL
-                ? { model: context.env.OPENAI_MODEL }
-                : {}),
+              provider,
+              ...(apiKey ? { apiKey } : {}),
+              ...(model ? { model } : {}),
             },
           }),
         );

@@ -57,15 +57,10 @@ Development services: web `http://localhost:5173`, API `http://localhost:8787`,
 development PostgreSQL `127.0.0.1:54329`, isolated test PostgreSQL `127.0.0.1:54330`.
 See the README for starting and stopping services.
 
-## External access and remaining implementation
+## Current provider and application verification
 
-The AI provider and tool-calling integration are implemented. A local key is configured in ignored files; a genuine provider attempt returned HTTP429 credit_balance_exhausted. The user deferred successful model verification, so no further calls should occur under that deferral. Model inference is a hosted service, not a local installation.
-The selected model is configurable; actual account/model access must be verified
-when the user resumes the implemented real-model demonstration.
+Ordering and assistant orchestration/chat/confirmation are implemented. Coordinator reports the final pnpm check after current changes passed: types, lint, formatting, 87 tests and both production builds. Three isolated browser workflows passed before the final provider-prompt-only changes, followed by a successful normal-dashboard read. Previous setup-only checks above are historical baseline evidence.
 
-Prior setup and ordering remote CI passed; assistant-branch remote CI is pending push.
-Hyperdrive is optional for future cloud deployment and is not needed for this
-local setup. No Cloudflare account or deployment was used.
+Anthropic is selected with AI_PROVIDER=anthropic, ANTHROPIC_API_KEY and optional ANTHROPIC_MODEL=claude-haiku-5-5. The replacement local key passed authentication; the genuine demo subsequently passed diagnosis, exact confirmed mutation, order cancellation and clarification. Actual sanitized traces are supplied. OpenAI compatibility remains available; its prior credit failure and the earlier invalid Anthropic key are historical. No billing changes or exact usage-cost claim is made.
 
-Since that setup baseline, business tables, migrations, deterministic restaurant seeds and ordering rules have been implemented; final ordering verification is tracked in the requirements matrix. Assistant orchestration and chat/confirmation are implemented with deterministic tests and browser evidence; successful real-model evaluation and the required genuine traces remain missing.
-The baseline single infrastructure test does not establish business requirement coverage; the new ordering suite is audited separately.
+Prior setup/ordering/assistant-baseline CI passed; current Anthropic changes await remote CI after push. Local deployment is supported; Hyperdrive/cloud deployment is optional and untested. See README and assistant-verification.md for commands, evidence and limitations.

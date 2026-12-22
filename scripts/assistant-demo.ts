@@ -1,22 +1,44 @@
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { parseEnv } from 'node:util';
 import { createDatabase } from '../packages/db/src/index.js';
 import { migrateDatabase, seedDatabase } from '../packages/db/src/setup.js';
 import { createOrderingService } from '../packages/domain/src/index.js';
 import { createAssistantService } from '../packages/assistant/src/index.js';
 
 process.loadEnvFile('.env');
+// This explicitly local harness uses the selected project credentials, even when
+// the launching shell inherited a different provider key.
+const localEnvironment = parseEnv(await readFile('.env', 'utf8'));
+for (const name of [
+  'AI_PROVIDER',
+  'ANTHROPIC_API_KEY',
+  'ANTHROPIC_MODEL',
+  'OPENAI_API_KEY',
+  'OPENAI_MODEL',
+]) {
+  if (localEnvironment[name] !== undefined)
+    process.env[name] = localEnvironment[name];
+}
 if (!process.argv.includes('--confirm-demo')) {
   throw new Error(
     'Use pnpm assistant:demo --confirm-demo to explicitly confirm only the checked fixture operations in the isolated test database.',
   );
 }
-const apiKey = process.env.OPENAI_API_KEY?.trim();
+const provider = process.env.AI_PROVIDER?.trim() || 'openai';
+if (provider !== 'openai' && provider !== 'anthropic')
+  throw new Error('AI_PROVIDER must be openai or anthropic');
+const keyName =
+  provider === 'anthropic' ? 'ANTHROPIC_API_KEY' : 'OPENAI_API_KEY';
+const apiKey = process.env[keyName]?.trim();
 if (!apiKey)
   throw new Error(
-    'OPENAI_API_KEY is required for this separate real-model evaluation.',
+    `${keyName} is required for this separate real-model evaluation.`,
   );
-const model = process.env.OPENAI_MODEL?.trim() || 'gpt-6.1-terra';
+const model =
+  provider === 'anthropic'
+    ? process.env.ANTHROPIC_MODEL?.trim() || 'claude-haiku-5-5'
+    : process.env.OPENAI_MODEL?.trim() || 'gpt-6.1-terra';
 const connectionString = process.env.TEST_DATABASE_URL;
 if (!connectionString) throw new Error('TEST_DATABASE_URL is required');
 const url = new URL(connectionString);
@@ -36,11 +58,14 @@ const ordering = createOrderingService({ pool, clock });
 const assistant = createAssistantService({
   pool,
   clock,
-  modelConfig: { apiKey, model },
+  modelConfig: { provider, apiKey, model },
 });
 const outputDirectory = 'traces';
 const environment = {
-  provider: 'OpenAI Responses API via AI SDK',
+  provider:
+    provider === 'anthropic'
+      ? 'Anthropic Messages API via AI SDK'
+      : 'OpenAI Responses API via AI SDK',
   model,
   clock: clock.now().toISOString(),
   database: 'isolated local odyssey_test',
@@ -209,6 +234,13 @@ try {
   });
   const orderRequest = `Inspect order ${order.id} and cancel it.`;
   const orderRun = await assistant.run(scope, { message: orderRequest });
+  if (orderRun.status !== 'confirmation_required')
+    await record('order-management-incomplete', {
+      request: orderRequest,
+      result: orderRun,
+      verification:
+        'This attempt did not produce a cancellation proposal; no cancellation was applied.',
+    });
   assert.equal(orderRun.status, 'confirmation_required');
   assert.equal(orderRun.proposals.length, 1);
   const orderProposal = orderRun.proposals[0]!;

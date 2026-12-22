@@ -1,15 +1,30 @@
 {
-  "source": "Genuine OpenAI provider probe during assistant implementation; sanitized failure metadata only",
-  "requestedModel": "gpt-6.1-terra",
-  "provider": "OpenAI Responses API via AI SDK",
-  "request": { "message": "Read the restaurant settings." },
-  "observedError": {
-    "name": "AI_APICallError",
-    "status": 429,
-    "code": "credit_balance_exhausted",
-    "message": "You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/."
+  "environment": {
+    "provider": "Anthropic Messages API via AI SDK",
+    "model": "claude-haiku-5-5",
+    "clock": "2026-12-22T12:00:00.000Z",
+    "database": "isolated local odyssey_test",
+    "recordedAt": "2026-12-22T15:24:33.678Z"
   },
-  "businessMutationsExecuted": false,
-  "verification": "This proves an observed provider failure, not successful model diagnosis, proposal generation, clarification, or mutation.",
-  "remaining": "Successful real-model evaluation and the required diagnosis, confirmed-mutation and clarification/failure trace set remain pending. The user explicitly deferred successful real-model verification."
+  "request": "Why can't customers place delivery orders right now?",
+  "result": {
+    "conversationId": "11b52750-c5f2-4558-8339-568ae0ffbdc9",
+    "proposals": [],
+    "trace": [
+      {
+        "toolCallId": "execution",
+        "toolName": "execution",
+        "input": null,
+        "output": {
+          "code": "MODEL_AUTH_FAILED",
+          "message": "The model provider rejected authentication or access. Check the configured API key and permissions.",
+          "details": null
+        },
+        "status": "error"
+      }
+    ],
+    "reply": "Assistant execution failed: The model provider rejected authentication or access. Check the configured API key and permissions. No business change was applied.",
+    "status": "failed"
+  },
+  "verification": "Live provider attempt failed; successful model behavior is not established by this trace."
 }
