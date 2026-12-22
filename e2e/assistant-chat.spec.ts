@@ -13,9 +13,11 @@ test('credential-free chat renders real tool traces, clarification and exact pro
   const { pool } = orderingDatabase();
   const model = new ScriptedModel([
     tool('read_settings', {}),
-    { text: 'Current settings were inspected. No changes were proposed.' },
+    { text: 'UNSUPPORTED_MODEL_REPLY: I cancelled an order.' },
     tool('ask_clarification', {
-      question: 'Which fulfillment minimum and what amount?',
+      kind: 'amount',
+      question:
+        'UNSUPPORTED_MODEL_QUESTION: I cancelled an order. Anything else?',
     }),
     tool('propose_settings', { patch: { deliveryFeeCents: 888 } }),
   ]);
@@ -58,12 +60,17 @@ test('credential-free chat renders real tool traces, clarification and exact pro
     await page
       .getByRole('button', { name: 'Send message', exact: true })
       .click();
-    await expect(
-      page.getByText(
-        'Current settings were inspected. No changes were proposed.',
-        { exact: true },
-      ),
-    ).toBeVisible();
+    const factualReply = page.getByText(
+      new RegExp(`^Observed settings version ${before.version}:`),
+    );
+    await expect(factualReply).toBeVisible();
+    await expect(factualReply).toContainText(
+      `delivery fee ${new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR' }).format(before.deliveryFeeCents / 100)}`,
+    );
+    await expect(factualReply).toContainText(
+      'Ordering eligibility was not evaluated.',
+    );
+    await expect(factualReply).not.toContainText('UNSUPPORTED_MODEL_REPLY');
     const trace = page.locator('details').filter({
       has: page
         .locator('summary')
@@ -106,12 +113,7 @@ test('credential-free chat renders real tool traces, clarification and exact pro
     await expect(input).toHaveValue(
       'Keep this unsent draft through a failed background refresh.',
     );
-    await expect(
-      page.getByText(
-        'Current settings were inspected. No changes were proposed.',
-        { exact: true },
-      ),
-    ).toBeVisible();
+    await expect(factualReply).toBeVisible();
     await page.unroute('**/api/settings');
     await page
       .getByRole('button', { name: 'Retry refresh', exact: true })
@@ -130,9 +132,7 @@ test('credential-free chat renders real tool traces, clarification and exact pro
       .getByRole('button', { name: 'Send message', exact: true })
       .click();
     await expect(
-      page.getByText('Which fulfillment minimum and what amount?', {
-        exact: true,
-      }),
+      page.getByText(/^What exact amount in euros should be used.*\?$/),
     ).toBeVisible();
     expect(await settings()).toEqual(before);
     await input.fill('Set only the delivery fee to €8.88.');
