@@ -10,7 +10,7 @@ genuine Anthropic evaluation passed with claude-haiku-5-5 and sanitized traces a
 
 Prerequisites: Node.js 24.16+ within Node 24, pnpm 11.25, Git, and Docker Desktop
 with its Linux engine running. Local ordering and ordinary tests need no Cloudflare
-account or model key. Live assistant chat requires a funded OpenAI API account.
+account or model key. Live assistant chat requires access/credits for the selected provider; Anthropic is the default, with OpenAI compatibility retained.
 
 ```powershell
 pnpm install --frozen-lockfile
@@ -57,7 +57,7 @@ pnpm api:generate     # Export OpenAPI and regenerate the Orval client
 pnpm typecheck
 pnpm lint
 pnpm format:check
-pnpm test             # Real PostgreSQL ordering + infrastructure tests
+pnpm test             # Real PostgreSQL ordering/assistant + credential-free SDK tests
 pnpm build            # Worker dry-run bundle and Vite production build
 pnpm check            # Types, lint, formatting, tests, builds
 pnpm browser:install  # Download Chromium into ignored workspace cache
