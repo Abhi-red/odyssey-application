@@ -16,6 +16,7 @@ import {
   type DatabasePool,
   type Settings,
   type Snapshot,
+  type OrderingTransaction,
 } from '@odyssey/db';
 
 export interface Clock {
@@ -61,6 +62,15 @@ const transitions: Record<
   cancelled: {},
   rejected: {},
 };
+export function getAllowedOrderActions(status: OrderStatus) {
+  return Object.keys(transitions[status]) as (typeof orderActions)[number][];
+}
+export function getOrderActionTarget(
+  status: OrderStatus,
+  action: (typeof orderActions)[number],
+) {
+  return transitions[status][action];
+}
 function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
   if (!result.success)
@@ -115,12 +125,24 @@ function flattenOrder(row: typeof orders.$inferSelect) {
 export function createOrderingService({
   pool,
   clock = systemClock,
+  transaction,
 }: {
   pool: DatabasePool;
   clock?: Clock;
+  /** Internal reuse only: caller owns transaction, lock ordering and commit. */
+  transaction?: OrderingTransaction;
 }) {
-  const db = drizzle(pool);
-  type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+  const rootDb = drizzle(pool);
+  const db = transaction ?? rootDb;
+  type Tx = OrderingTransaction;
+  function transact<T>(
+    callback: (tx: Tx) => Promise<T>,
+    config?: Parameters<typeof rootDb.transaction>[1],
+  ): Promise<T> {
+    return transaction
+      ? callback(transaction)
+      : rootDb.transaction(callback, config);
+  }
   const scoped = (restaurantId: string) =>
     eq(restaurants.id, parse(id, restaurantId));
   async function restaurant(tx: Tx, scope: Scope) {
@@ -283,7 +305,7 @@ export function createOrderingService({
     },
     async updateSettings(scope: Scope, value: unknown) {
       const input = parse(updateSettingsSchema, value);
-      return db.transaction(async (tx) => {
+      return transact(async (tx) => {
         const row = await restaurant(tx, scope);
         if (row.version !== input.expectedVersion) return conflict(row.version);
         const settings = parse(settingsDataSchema, {
@@ -312,7 +334,7 @@ export function createOrderingService({
     },
     async createMenuItem(scope: Scope, value: unknown) {
       const input = parse(createMenuItemSchema, value);
-      return db.transaction(async (tx) => {
+      return transact(async (tx) => {
         await restaurant(tx, scope);
         const [row] = await tx
           .insert(menuItems)
@@ -328,7 +350,7 @@ export function createOrderingService({
     async updateMenuItem(scope: Scope, itemId: string, value: unknown) {
       const input = parse(updateMenuItemSchema, value);
       parse(id, itemId);
-      return db.transaction(async (tx) => {
+      return transact(async (tx) => {
         await restaurant(tx, scope);
         const [row] = await tx
           .select()
@@ -364,7 +386,7 @@ export function createOrderingService({
     },
     async createCustomer(scope: Scope, value: unknown) {
       const input = parse(createCustomerSchema, value);
-      return db.transaction(async (tx) => {
+      return transact(async (tx) => {
         await restaurant(tx, scope);
         const [row] = await tx
           .insert(customers)
@@ -391,7 +413,7 @@ export function createOrderingService({
     },
     async diagnoseEligibility(scope: Scope, value: unknown) {
       const input = parse(quoteInputSchema, value);
-      return db.transaction(async (tx) => {
+      return transact(async (tx) => {
         const row = await restaurant(tx, scope);
         const { eligible, blockers, fulfillmentAt } = await evaluate(
           tx,
@@ -402,9 +424,60 @@ export function createOrderingService({
         return { eligible, blockers, fulfillmentAt };
       });
     },
+    async diagnoseOrdering(
+      scope: Scope,
+      fulfillment: 'pickup' | 'delivery' = 'delivery',
+    ) {
+      return transact(async (tx) => {
+        const row = await restaurant(tx, scope);
+        const settings = row.settings;
+        const menu = await tx
+          .select()
+          .from(menuItems)
+          .where(eq(menuItems.restaurantId, scope.restaurantId));
+        const fulfillmentAt = new Date(
+          clock.now().getTime() + settings.preparationTimeMinutes * 60_000,
+        );
+        const blockers: { code: string; message: string }[] = [];
+        if (!settings.acceptingOrders)
+          blockers.push({
+            code: 'ORDERING_DISABLED',
+            message: 'Restaurant is not accepting orders',
+          });
+        if (fulfillment === 'delivery' && !settings.deliveryEnabled)
+          blockers.push({
+            code: 'DELIVERY_DISABLED',
+            message: 'Delivery is disabled',
+          });
+        if (fulfillment === 'pickup' && !settings.pickupEnabled)
+          blockers.push({
+            code: 'PICKUP_DISABLED',
+            message: 'Pickup is disabled',
+          });
+        if (!isOpen(settings, fulfillmentAt))
+          blockers.push({
+            code: 'CLOSED',
+            message: 'ASAP fulfillment falls outside opening hours',
+          });
+        if (!menu.some((item) => item.available))
+          blockers.push({
+            code: 'NO_AVAILABLE_ITEMS',
+            message: 'No menu items are available',
+          });
+        return {
+          fulfillment,
+          settings: { ...settings, version: row.version },
+          menu,
+          blockers,
+          fulfillmentAt: fulfillmentAt.toISOString(),
+          caveat:
+            'No cart supplied: quantities, selected item availability and minimum subtotal eligibility cannot be determined.',
+        };
+      });
+    },
     async createQuote(scope: Scope, value: unknown) {
       const input = parse(quoteInputSchema, value);
-      return db.transaction(async (tx) => {
+      return transact(async (tx) => {
         const row = await restaurant(tx, scope);
         const result = await evaluate(tx, scope, row.settings, input);
         if (!result.eligible)
@@ -428,7 +501,7 @@ export function createOrderingService({
     },
     async submitOrder(scope: Scope, value: unknown) {
       const input = parse(submitOrderSchema, value);
-      return db.transaction(async (tx) => {
+      return transact(async (tx) => {
         const row = await restaurant(tx, scope);
         const [existing] = await tx
           .select()
@@ -525,7 +598,7 @@ export function createOrderingService({
       ).map(flattenOrder);
     },
     async getOrder(scope: Scope, orderId: string) {
-      return db.transaction((tx) => detail(tx, scope, orderId), {
+      return transact((tx) => detail(tx, scope, orderId), {
         isolationLevel: 'repeatable read',
         accessMode: 'read only',
       });
@@ -533,7 +606,7 @@ export function createOrderingService({
     async actOnOrder(scope: Scope, orderId: string, value: unknown) {
       const input = parse(orderActionSchema, value);
       parse(id, orderId);
-      return db.transaction(async (tx) => {
+      return transact(async (tx) => {
         await restaurant(tx, scope);
         const current = await detail(tx, scope, orderId);
         if (current.version !== input.expectedVersion)

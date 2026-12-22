@@ -15,6 +15,13 @@
       "when": 1797895843960,
       "tag": "0001_friendly_dormammu",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797901959630,
+      "tag": "0002_perfect_ghost_rider",
+      "breakpoints": true
     }
   ]
 }

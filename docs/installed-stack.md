@@ -59,15 +59,13 @@ See the README for starting and stopping services.
 
 ## External access and remaining implementation
 
-The AI provider is installed, but no OpenAI API key is configured and no real model
-has been invoked. Model inference is a hosted service, not a local installation.
+The AI provider and tool-calling integration are implemented. A local key is configured in ignored files; a genuine provider attempt returned HTTP429 credit_balance_exhausted. The user deferred successful model verification, so no further calls should occur under that deferral. Model inference is a hosted service, not a local installation.
 The selected model is configurable; actual account/model access must be verified
-when the real-model demonstration is implemented.
+when the user resumes the implemented real-model demonstration.
 
-GitHub Actions configuration exists; a remote workflow has not been executed.
+Prior setup and ordering remote CI passed; assistant-branch remote CI is pending push.
 Hyperdrive is optional for future cloud deployment and is not needed for this
 local setup. No Cloudflare account or deployment was used.
 
-Since that setup baseline, business tables, migrations, deterministic restaurant seeds and ordering rules have been implemented; final ordering verification is tracked in the requirements matrix. Assistant
-orchestration, chat/confirmation workflows and model traces remain future work.
+Since that setup baseline, business tables, migrations, deterministic restaurant seeds and ordering rules have been implemented; final ordering verification is tracked in the requirements matrix. Assistant orchestration and chat/confirmation are implemented with deterministic tests and browser evidence; successful real-model evaluation and the required genuine traces remain missing.
 The baseline single infrastructure test does not establish business requirement coverage; the new ordering suite is audited separately.

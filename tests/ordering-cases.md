@@ -4,10 +4,11 @@
 instants, and two authorized restaurant scopes. This checklist describes coverage;
 it does not establish execution results. The quality owner's initial runtime run
 was blocked at migration by sandbox localhost timeout, with all cases skipped.
-The coordinator subsequently reported an elevated run passing all 33 then-current
-cases against real PostgreSQL. Three further HTTP/repricing cases were added;
-the final 36-case runtime run remains pending coordinator execution. Independent
-root TypeScript, test ESLint and test formatting checks pass after those additions.
+The coordinator subsequently reported all 36 ordering cases passing against real
+PostgreSQL, plus the separate infrastructure test. Independent root TypeScript,
+test ESLint and test formatting checks also passed. Runtime success is attributed
+to the coordinator's elevated execution; the quality owner's sandbox connection
+remained blocked.
 
 - Each of ten settings changes observable ordering behavior; invalid patches
   preserve settings and version.

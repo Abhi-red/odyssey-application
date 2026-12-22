@@ -190,3 +190,77 @@ export const customerInsertSchema = createInsertSchema(customers);
 export const quoteSelectSchema = createSelectSchema(quotes);
 export const orderSelectSchema = createSelectSchema(orders);
 export const historySelectSchema = createSelectSchema(orderHistory);
+
+export type AssistantMessage = { role: 'user' | 'assistant'; content: string };
+export type ProposalPayload =
+  | { expectedVersion: number; patch: Partial<Settings> }
+  | {
+      orderId: string;
+      expectedVersion: number;
+      action:
+        | 'accept'
+        | 'reject'
+        | 'cancel'
+        | 'start_preparing'
+        | 'mark_ready'
+        | 'complete';
+    };
+export const assistantConversations = pgTable(
+  'assistant_conversations',
+  {
+    id: uuid().primaryKey(),
+    restaurantId: uuid('restaurant_id')
+      .notNull()
+      .references(() => restaurants.id),
+    messages: jsonb().$type<AssistantMessage[]>().notNull(),
+    version: integer().notNull().default(1),
+    createdAt: timestamp('created_at', {
+      withTimezone: true,
+      mode: 'string',
+    }).notNull(),
+  },
+  (t) => [unique('conversation_tenant_unique').on(t.id, t.restaurantId)],
+);
+export const assistantProposals = pgTable(
+  'assistant_proposals',
+  {
+    id: uuid().primaryKey(),
+    restaurantId: uuid('restaurant_id')
+      .notNull()
+      .references(() => restaurants.id),
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => assistantConversations.id),
+    type: text({ enum: ['settings', 'order_action'] }).notNull(),
+    payload: jsonb().$type<ProposalPayload>().notNull(),
+    summary: jsonb()
+      .$type<{ description: string; before: unknown; after: unknown }>()
+      .notNull(),
+    status: text({ enum: ['pending', 'applied', 'rejected', 'expired'] })
+      .notNull()
+      .default('pending'),
+    outcome: jsonb().$type<unknown>(),
+    createdAt: timestamp('created_at', {
+      withTimezone: true,
+      mode: 'string',
+    }).notNull(),
+    expiresAt: timestamp('expires_at', {
+      withTimezone: true,
+      mode: 'string',
+    }).notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: 'proposal_conversation_tenant_fk',
+      columns: [t.conversationId, t.restaurantId],
+      foreignColumns: [
+        assistantConversations.id,
+        assistantConversations.restaurantId,
+      ],
+    }),
+    check(
+      'proposal_status_valid',
+      sql`${t.status} in ('pending','applied','rejected','expired')`,
+    ),
+  ],
+);

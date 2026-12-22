@@ -2009,6 +2009,1073 @@ export type ActOnOrder503 = {
   error: ActOnOrder503Error;
 };
 
+export type AssistantChatBody = {
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  message: string;
+  conversationId?: string;
+};
+
+export type AssistantChat200Status = typeof AssistantChat200Status[keyof typeof AssistantChat200Status];
+
+
+export const AssistantChat200Status = {
+  answered: 'answered',
+  clarification: 'clarification',
+  confirmation_required: 'confirmation_required',
+  failed: 'failed',
+  limit_reached: 'limit_reached',
+} as const;
+
+export type AssistantChat200ProposalsItemType = typeof AssistantChat200ProposalsItemType[keyof typeof AssistantChat200ProposalsItemType];
+
+
+export const AssistantChat200ProposalsItemType = {
+  settings: 'settings',
+  order_action: 'order_action',
+} as const;
+
+export type AssistantChat200ProposalsItemPayload = {
+  expectedVersion: number;
+  patch: {
+  acceptingOrders?: boolean;
+  pickupEnabled?: boolean;
+  deliveryEnabled?: boolean;
+  timezone?: string;
+  openingHours?: {
+  /** @nullable */
+  mon: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  tue: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  wed: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  thu: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  fri: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  sat: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  sun: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+};
+  /**
+     * @minimum 0
+     * @maximum 1440
+     */
+  preparationTimeMinutes?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  pickupMinimumSubtotalCents?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  deliveryMinimumSubtotalCents?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  deliveryFeeCents?: number;
+  autoAccept?: boolean;
+};
+} | {
+  orderId: string;
+  expectedVersion: number;
+  action: 'accept' | 'reject' | 'cancel' | 'start_preparing' | 'mark_ready' | 'complete';
+};
+
+export type AssistantChat200ProposalsItemSummary = {
+  description: string;
+  before?: unknown;
+  after?: unknown;
+};
+
+export type AssistantChat200ProposalsItemStatus = typeof AssistantChat200ProposalsItemStatus[keyof typeof AssistantChat200ProposalsItemStatus];
+
+
+export const AssistantChat200ProposalsItemStatus = {
+  pending: 'pending',
+  applied: 'applied',
+  rejected: 'rejected',
+  expired: 'expired',
+} as const;
+
+export type AssistantChat200ProposalsItem = {
+  id: string;
+  restaurantId: string;
+  conversationId: string;
+  type: AssistantChat200ProposalsItemType;
+  payload: AssistantChat200ProposalsItemPayload;
+  summary: AssistantChat200ProposalsItemSummary;
+  status: AssistantChat200ProposalsItemStatus;
+  outcome?: unknown;
+  createdAt: string;
+  expiresAt: string;
+};
+
+export type AssistantChat200TraceItemStatus = typeof AssistantChat200TraceItemStatus[keyof typeof AssistantChat200TraceItemStatus];
+
+
+export const AssistantChat200TraceItemStatus = {
+  ok: 'ok',
+  error: 'error',
+} as const;
+
+export type AssistantChat200TraceItem = {
+  toolCallId: string;
+  toolName: string;
+  input?: unknown;
+  output?: unknown;
+  status: AssistantChat200TraceItemStatus;
+};
+
+export type AssistantChat200 = {
+  conversationId: string;
+  reply: string;
+  status: AssistantChat200Status;
+  proposals: AssistantChat200ProposalsItem[];
+  trace: AssistantChat200TraceItem[];
+};
+
+export type AssistantChat400Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type AssistantChat400 = {
+  error: AssistantChat400Error;
+};
+
+export type AssistantChat401Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type AssistantChat401 = {
+  error: AssistantChat401Error;
+};
+
+export type AssistantChat404Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type AssistantChat404 = {
+  error: AssistantChat404Error;
+};
+
+export type AssistantChat409Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type AssistantChat409 = {
+  error: AssistantChat409Error;
+};
+
+export type AssistantChat410Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type AssistantChat410 = {
+  error: AssistantChat410Error;
+};
+
+export type AssistantChat422Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type AssistantChat422 = {
+  error: AssistantChat422Error;
+};
+
+export type AssistantChat500Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type AssistantChat500 = {
+  error: AssistantChat500Error;
+};
+
+export type AssistantChat503Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type AssistantChat503 = {
+  error: AssistantChat503Error;
+};
+
+export type ListAssistantProposals200ItemType = typeof ListAssistantProposals200ItemType[keyof typeof ListAssistantProposals200ItemType];
+
+
+export const ListAssistantProposals200ItemType = {
+  settings: 'settings',
+  order_action: 'order_action',
+} as const;
+
+export type ListAssistantProposals200ItemPayload = {
+  expectedVersion: number;
+  patch: {
+  acceptingOrders?: boolean;
+  pickupEnabled?: boolean;
+  deliveryEnabled?: boolean;
+  timezone?: string;
+  openingHours?: {
+  /** @nullable */
+  mon: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  tue: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  wed: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  thu: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  fri: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  sat: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  sun: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+};
+  /**
+     * @minimum 0
+     * @maximum 1440
+     */
+  preparationTimeMinutes?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  pickupMinimumSubtotalCents?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  deliveryMinimumSubtotalCents?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  deliveryFeeCents?: number;
+  autoAccept?: boolean;
+};
+} | {
+  orderId: string;
+  expectedVersion: number;
+  action: 'accept' | 'reject' | 'cancel' | 'start_preparing' | 'mark_ready' | 'complete';
+};
+
+export type ListAssistantProposals200ItemSummary = {
+  description: string;
+  before?: unknown;
+  after?: unknown;
+};
+
+export type ListAssistantProposals200ItemStatus = typeof ListAssistantProposals200ItemStatus[keyof typeof ListAssistantProposals200ItemStatus];
+
+
+export const ListAssistantProposals200ItemStatus = {
+  pending: 'pending',
+  applied: 'applied',
+  rejected: 'rejected',
+  expired: 'expired',
+} as const;
+
+export type ListAssistantProposals200Item = {
+  id: string;
+  restaurantId: string;
+  conversationId: string;
+  type: ListAssistantProposals200ItemType;
+  payload: ListAssistantProposals200ItemPayload;
+  summary: ListAssistantProposals200ItemSummary;
+  status: ListAssistantProposals200ItemStatus;
+  outcome?: unknown;
+  createdAt: string;
+  expiresAt: string;
+};
+
+export type ListAssistantProposals400Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ListAssistantProposals400 = {
+  error: ListAssistantProposals400Error;
+};
+
+export type ListAssistantProposals401Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ListAssistantProposals401 = {
+  error: ListAssistantProposals401Error;
+};
+
+export type ListAssistantProposals404Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ListAssistantProposals404 = {
+  error: ListAssistantProposals404Error;
+};
+
+export type ListAssistantProposals409Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ListAssistantProposals409 = {
+  error: ListAssistantProposals409Error;
+};
+
+export type ListAssistantProposals410Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ListAssistantProposals410 = {
+  error: ListAssistantProposals410Error;
+};
+
+export type ListAssistantProposals422Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ListAssistantProposals422 = {
+  error: ListAssistantProposals422Error;
+};
+
+export type ListAssistantProposals500Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ListAssistantProposals500 = {
+  error: ListAssistantProposals500Error;
+};
+
+export type ListAssistantProposals503Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ListAssistantProposals503 = {
+  error: ListAssistantProposals503Error;
+};
+
+export type GetAssistantProposal200Type = typeof GetAssistantProposal200Type[keyof typeof GetAssistantProposal200Type];
+
+
+export const GetAssistantProposal200Type = {
+  settings: 'settings',
+  order_action: 'order_action',
+} as const;
+
+export type GetAssistantProposal200Payload = {
+  expectedVersion: number;
+  patch: {
+  acceptingOrders?: boolean;
+  pickupEnabled?: boolean;
+  deliveryEnabled?: boolean;
+  timezone?: string;
+  openingHours?: {
+  /** @nullable */
+  mon: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  tue: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  wed: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  thu: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  fri: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  sat: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  sun: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+};
+  /**
+     * @minimum 0
+     * @maximum 1440
+     */
+  preparationTimeMinutes?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  pickupMinimumSubtotalCents?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  deliveryMinimumSubtotalCents?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  deliveryFeeCents?: number;
+  autoAccept?: boolean;
+};
+} | {
+  orderId: string;
+  expectedVersion: number;
+  action: 'accept' | 'reject' | 'cancel' | 'start_preparing' | 'mark_ready' | 'complete';
+};
+
+export type GetAssistantProposal200Summary = {
+  description: string;
+  before?: unknown;
+  after?: unknown;
+};
+
+export type GetAssistantProposal200Status = typeof GetAssistantProposal200Status[keyof typeof GetAssistantProposal200Status];
+
+
+export const GetAssistantProposal200Status = {
+  pending: 'pending',
+  applied: 'applied',
+  rejected: 'rejected',
+  expired: 'expired',
+} as const;
+
+export type GetAssistantProposal200 = {
+  id: string;
+  restaurantId: string;
+  conversationId: string;
+  type: GetAssistantProposal200Type;
+  payload: GetAssistantProposal200Payload;
+  summary: GetAssistantProposal200Summary;
+  status: GetAssistantProposal200Status;
+  outcome?: unknown;
+  createdAt: string;
+  expiresAt: string;
+};
+
+export type GetAssistantProposal400Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type GetAssistantProposal400 = {
+  error: GetAssistantProposal400Error;
+};
+
+export type GetAssistantProposal401Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type GetAssistantProposal401 = {
+  error: GetAssistantProposal401Error;
+};
+
+export type GetAssistantProposal404Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type GetAssistantProposal404 = {
+  error: GetAssistantProposal404Error;
+};
+
+export type GetAssistantProposal409Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type GetAssistantProposal409 = {
+  error: GetAssistantProposal409Error;
+};
+
+export type GetAssistantProposal410Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type GetAssistantProposal410 = {
+  error: GetAssistantProposal410Error;
+};
+
+export type GetAssistantProposal422Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type GetAssistantProposal422 = {
+  error: GetAssistantProposal422Error;
+};
+
+export type GetAssistantProposal500Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type GetAssistantProposal500 = {
+  error: GetAssistantProposal500Error;
+};
+
+export type GetAssistantProposal503Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type GetAssistantProposal503 = {
+  error: GetAssistantProposal503Error;
+};
+
+export type ConfirmAssistantProposalBody = {
+  confirmed: true;
+};
+
+export type ConfirmAssistantProposal200Type = typeof ConfirmAssistantProposal200Type[keyof typeof ConfirmAssistantProposal200Type];
+
+
+export const ConfirmAssistantProposal200Type = {
+  settings: 'settings',
+  order_action: 'order_action',
+} as const;
+
+export type ConfirmAssistantProposal200Payload = {
+  expectedVersion: number;
+  patch: {
+  acceptingOrders?: boolean;
+  pickupEnabled?: boolean;
+  deliveryEnabled?: boolean;
+  timezone?: string;
+  openingHours?: {
+  /** @nullable */
+  mon: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  tue: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  wed: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  thu: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  fri: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  sat: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  sun: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+};
+  /**
+     * @minimum 0
+     * @maximum 1440
+     */
+  preparationTimeMinutes?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  pickupMinimumSubtotalCents?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  deliveryMinimumSubtotalCents?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  deliveryFeeCents?: number;
+  autoAccept?: boolean;
+};
+} | {
+  orderId: string;
+  expectedVersion: number;
+  action: 'accept' | 'reject' | 'cancel' | 'start_preparing' | 'mark_ready' | 'complete';
+};
+
+export type ConfirmAssistantProposal200Summary = {
+  description: string;
+  before?: unknown;
+  after?: unknown;
+};
+
+export type ConfirmAssistantProposal200Status = typeof ConfirmAssistantProposal200Status[keyof typeof ConfirmAssistantProposal200Status];
+
+
+export const ConfirmAssistantProposal200Status = {
+  pending: 'pending',
+  applied: 'applied',
+  rejected: 'rejected',
+  expired: 'expired',
+} as const;
+
+export type ConfirmAssistantProposal200 = {
+  id: string;
+  restaurantId: string;
+  conversationId: string;
+  type: ConfirmAssistantProposal200Type;
+  payload: ConfirmAssistantProposal200Payload;
+  summary: ConfirmAssistantProposal200Summary;
+  status: ConfirmAssistantProposal200Status;
+  outcome?: unknown;
+  createdAt: string;
+  expiresAt: string;
+};
+
+export type ConfirmAssistantProposal400Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ConfirmAssistantProposal400 = {
+  error: ConfirmAssistantProposal400Error;
+};
+
+export type ConfirmAssistantProposal401Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ConfirmAssistantProposal401 = {
+  error: ConfirmAssistantProposal401Error;
+};
+
+export type ConfirmAssistantProposal404Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ConfirmAssistantProposal404 = {
+  error: ConfirmAssistantProposal404Error;
+};
+
+export type ConfirmAssistantProposal409Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ConfirmAssistantProposal409 = {
+  error: ConfirmAssistantProposal409Error;
+};
+
+export type ConfirmAssistantProposal410Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ConfirmAssistantProposal410 = {
+  error: ConfirmAssistantProposal410Error;
+};
+
+export type ConfirmAssistantProposal422Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ConfirmAssistantProposal422 = {
+  error: ConfirmAssistantProposal422Error;
+};
+
+export type ConfirmAssistantProposal500Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ConfirmAssistantProposal500 = {
+  error: ConfirmAssistantProposal500Error;
+};
+
+export type ConfirmAssistantProposal503Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type ConfirmAssistantProposal503 = {
+  error: ConfirmAssistantProposal503Error;
+};
+
+export type RejectAssistantProposalBody = {
+  rejected: true;
+};
+
+export type RejectAssistantProposal200Type = typeof RejectAssistantProposal200Type[keyof typeof RejectAssistantProposal200Type];
+
+
+export const RejectAssistantProposal200Type = {
+  settings: 'settings',
+  order_action: 'order_action',
+} as const;
+
+export type RejectAssistantProposal200Payload = {
+  expectedVersion: number;
+  patch: {
+  acceptingOrders?: boolean;
+  pickupEnabled?: boolean;
+  deliveryEnabled?: boolean;
+  timezone?: string;
+  openingHours?: {
+  /** @nullable */
+  mon: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  tue: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  wed: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  thu: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  fri: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  sat: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+  /** @nullable */
+  sun: {
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  open: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  close: string;
+} | null;
+};
+  /**
+     * @minimum 0
+     * @maximum 1440
+     */
+  preparationTimeMinutes?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  pickupMinimumSubtotalCents?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  deliveryMinimumSubtotalCents?: number;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  deliveryFeeCents?: number;
+  autoAccept?: boolean;
+};
+} | {
+  orderId: string;
+  expectedVersion: number;
+  action: 'accept' | 'reject' | 'cancel' | 'start_preparing' | 'mark_ready' | 'complete';
+};
+
+export type RejectAssistantProposal200Summary = {
+  description: string;
+  before?: unknown;
+  after?: unknown;
+};
+
+export type RejectAssistantProposal200Status = typeof RejectAssistantProposal200Status[keyof typeof RejectAssistantProposal200Status];
+
+
+export const RejectAssistantProposal200Status = {
+  pending: 'pending',
+  applied: 'applied',
+  rejected: 'rejected',
+  expired: 'expired',
+} as const;
+
+export type RejectAssistantProposal200 = {
+  id: string;
+  restaurantId: string;
+  conversationId: string;
+  type: RejectAssistantProposal200Type;
+  payload: RejectAssistantProposal200Payload;
+  summary: RejectAssistantProposal200Summary;
+  status: RejectAssistantProposal200Status;
+  outcome?: unknown;
+  createdAt: string;
+  expiresAt: string;
+};
+
+export type RejectAssistantProposal400Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type RejectAssistantProposal400 = {
+  error: RejectAssistantProposal400Error;
+};
+
+export type RejectAssistantProposal401Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type RejectAssistantProposal401 = {
+  error: RejectAssistantProposal401Error;
+};
+
+export type RejectAssistantProposal404Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type RejectAssistantProposal404 = {
+  error: RejectAssistantProposal404Error;
+};
+
+export type RejectAssistantProposal409Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type RejectAssistantProposal409 = {
+  error: RejectAssistantProposal409Error;
+};
+
+export type RejectAssistantProposal410Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type RejectAssistantProposal410 = {
+  error: RejectAssistantProposal410Error;
+};
+
+export type RejectAssistantProposal422Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type RejectAssistantProposal422 = {
+  error: RejectAssistantProposal422Error;
+};
+
+export type RejectAssistantProposal500Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type RejectAssistantProposal500 = {
+  error: RejectAssistantProposal500Error;
+};
+
+export type RejectAssistantProposal503Error = {
+  code: string;
+  message: string;
+  details?: unknown;
+};
+
+export type RejectAssistantProposal503 = {
+  error: RejectAssistantProposal503Error;
+};
+
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
   const seen = new Set<string>();
   const layers: [string, string | readonly string[]][][] = [];
@@ -3184,4 +4251,410 @@ export const actOnOrder = async (id: string,
 
   const data: actOnOrderResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as actOnOrderResponse
+}
+
+
+
+export type assistantChatResponse200 = {
+  data: AssistantChat200
+  status: 200
+}
+
+export type assistantChatResponse400 = {
+  data: AssistantChat400
+  status: 400
+}
+
+export type assistantChatResponse401 = {
+  data: AssistantChat401
+  status: 401
+}
+
+export type assistantChatResponse404 = {
+  data: AssistantChat404
+  status: 404
+}
+
+export type assistantChatResponse409 = {
+  data: AssistantChat409
+  status: 409
+}
+
+export type assistantChatResponse410 = {
+  data: AssistantChat410
+  status: 410
+}
+
+export type assistantChatResponse422 = {
+  data: AssistantChat422
+  status: 422
+}
+
+export type assistantChatResponse500 = {
+  data: AssistantChat500
+  status: 500
+}
+
+export type assistantChatResponse503 = {
+  data: AssistantChat503
+  status: 503
+}
+
+export type assistantChatResponseSuccess = (assistantChatResponse200) & {
+  headers: Headers;
+};
+export type assistantChatResponseError = (assistantChatResponse400 | assistantChatResponse401 | assistantChatResponse404 | assistantChatResponse409 | assistantChatResponse410 | assistantChatResponse422 | assistantChatResponse500 | assistantChatResponse503) & {
+  headers: Headers;
+};
+
+export type assistantChatResponse = (assistantChatResponseSuccess | assistantChatResponseError)
+
+export const getAssistantChatUrl = () => {
+
+
+
+
+  return `/api/assistant/chat`
+}
+
+export const assistantChat = async (assistantChatBody: AssistantChatBody, options?: RequestInit): Promise<assistantChatResponse> => {
+
+  const res = await fetch(getAssistantChatUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', assistantChatBody, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: assistantChatResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as assistantChatResponse
+}
+
+
+
+export type listAssistantProposalsResponse200 = {
+  data: ListAssistantProposals200Item[]
+  status: 200
+}
+
+export type listAssistantProposalsResponse400 = {
+  data: ListAssistantProposals400
+  status: 400
+}
+
+export type listAssistantProposalsResponse401 = {
+  data: ListAssistantProposals401
+  status: 401
+}
+
+export type listAssistantProposalsResponse404 = {
+  data: ListAssistantProposals404
+  status: 404
+}
+
+export type listAssistantProposalsResponse409 = {
+  data: ListAssistantProposals409
+  status: 409
+}
+
+export type listAssistantProposalsResponse410 = {
+  data: ListAssistantProposals410
+  status: 410
+}
+
+export type listAssistantProposalsResponse422 = {
+  data: ListAssistantProposals422
+  status: 422
+}
+
+export type listAssistantProposalsResponse500 = {
+  data: ListAssistantProposals500
+  status: 500
+}
+
+export type listAssistantProposalsResponse503 = {
+  data: ListAssistantProposals503
+  status: 503
+}
+
+export type listAssistantProposalsResponseSuccess = (listAssistantProposalsResponse200) & {
+  headers: Headers;
+};
+export type listAssistantProposalsResponseError = (listAssistantProposalsResponse400 | listAssistantProposalsResponse401 | listAssistantProposalsResponse404 | listAssistantProposalsResponse409 | listAssistantProposalsResponse410 | listAssistantProposalsResponse422 | listAssistantProposalsResponse500 | listAssistantProposalsResponse503) & {
+  headers: Headers;
+};
+
+export type listAssistantProposalsResponse = (listAssistantProposalsResponseSuccess | listAssistantProposalsResponseError)
+
+export const getListAssistantProposalsUrl = () => {
+
+
+
+
+  return `/api/assistant/proposals`
+}
+
+export const listAssistantProposals = async ( options?: RequestInit): Promise<listAssistantProposalsResponse> => {
+
+  const res = await fetch(getListAssistantProposalsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listAssistantProposalsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listAssistantProposalsResponse
+}
+
+
+
+export type getAssistantProposalResponse200 = {
+  data: GetAssistantProposal200
+  status: 200
+}
+
+export type getAssistantProposalResponse400 = {
+  data: GetAssistantProposal400
+  status: 400
+}
+
+export type getAssistantProposalResponse401 = {
+  data: GetAssistantProposal401
+  status: 401
+}
+
+export type getAssistantProposalResponse404 = {
+  data: GetAssistantProposal404
+  status: 404
+}
+
+export type getAssistantProposalResponse409 = {
+  data: GetAssistantProposal409
+  status: 409
+}
+
+export type getAssistantProposalResponse410 = {
+  data: GetAssistantProposal410
+  status: 410
+}
+
+export type getAssistantProposalResponse422 = {
+  data: GetAssistantProposal422
+  status: 422
+}
+
+export type getAssistantProposalResponse500 = {
+  data: GetAssistantProposal500
+  status: 500
+}
+
+export type getAssistantProposalResponse503 = {
+  data: GetAssistantProposal503
+  status: 503
+}
+
+export type getAssistantProposalResponseSuccess = (getAssistantProposalResponse200) & {
+  headers: Headers;
+};
+export type getAssistantProposalResponseError = (getAssistantProposalResponse400 | getAssistantProposalResponse401 | getAssistantProposalResponse404 | getAssistantProposalResponse409 | getAssistantProposalResponse410 | getAssistantProposalResponse422 | getAssistantProposalResponse500 | getAssistantProposalResponse503) & {
+  headers: Headers;
+};
+
+export type getAssistantProposalResponse = (getAssistantProposalResponseSuccess | getAssistantProposalResponseError)
+
+export const getGetAssistantProposalUrl = (id: string,) => {
+
+
+
+
+  return `/api/assistant/proposals/${id}`
+}
+
+export const getAssistantProposal = async (id: string, options?: RequestInit): Promise<getAssistantProposalResponse> => {
+
+  const res = await fetch(getGetAssistantProposalUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getAssistantProposalResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getAssistantProposalResponse
+}
+
+
+
+export type confirmAssistantProposalResponse200 = {
+  data: ConfirmAssistantProposal200
+  status: 200
+}
+
+export type confirmAssistantProposalResponse400 = {
+  data: ConfirmAssistantProposal400
+  status: 400
+}
+
+export type confirmAssistantProposalResponse401 = {
+  data: ConfirmAssistantProposal401
+  status: 401
+}
+
+export type confirmAssistantProposalResponse404 = {
+  data: ConfirmAssistantProposal404
+  status: 404
+}
+
+export type confirmAssistantProposalResponse409 = {
+  data: ConfirmAssistantProposal409
+  status: 409
+}
+
+export type confirmAssistantProposalResponse410 = {
+  data: ConfirmAssistantProposal410
+  status: 410
+}
+
+export type confirmAssistantProposalResponse422 = {
+  data: ConfirmAssistantProposal422
+  status: 422
+}
+
+export type confirmAssistantProposalResponse500 = {
+  data: ConfirmAssistantProposal500
+  status: 500
+}
+
+export type confirmAssistantProposalResponse503 = {
+  data: ConfirmAssistantProposal503
+  status: 503
+}
+
+export type confirmAssistantProposalResponseSuccess = (confirmAssistantProposalResponse200) & {
+  headers: Headers;
+};
+export type confirmAssistantProposalResponseError = (confirmAssistantProposalResponse400 | confirmAssistantProposalResponse401 | confirmAssistantProposalResponse404 | confirmAssistantProposalResponse409 | confirmAssistantProposalResponse410 | confirmAssistantProposalResponse422 | confirmAssistantProposalResponse500 | confirmAssistantProposalResponse503) & {
+  headers: Headers;
+};
+
+export type confirmAssistantProposalResponse = (confirmAssistantProposalResponseSuccess | confirmAssistantProposalResponseError)
+
+export const getConfirmAssistantProposalUrl = (id: string,) => {
+
+
+
+
+  return `/api/assistant/proposals/${id}/confirm`
+}
+
+export const confirmAssistantProposal = async (id: string,
+    confirmAssistantProposalBody: ConfirmAssistantProposalBody, options?: RequestInit): Promise<confirmAssistantProposalResponse> => {
+
+  const res = await fetch(getConfirmAssistantProposalUrl(id),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', confirmAssistantProposalBody, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: confirmAssistantProposalResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as confirmAssistantProposalResponse
+}
+
+
+
+export type rejectAssistantProposalResponse200 = {
+  data: RejectAssistantProposal200
+  status: 200
+}
+
+export type rejectAssistantProposalResponse400 = {
+  data: RejectAssistantProposal400
+  status: 400
+}
+
+export type rejectAssistantProposalResponse401 = {
+  data: RejectAssistantProposal401
+  status: 401
+}
+
+export type rejectAssistantProposalResponse404 = {
+  data: RejectAssistantProposal404
+  status: 404
+}
+
+export type rejectAssistantProposalResponse409 = {
+  data: RejectAssistantProposal409
+  status: 409
+}
+
+export type rejectAssistantProposalResponse410 = {
+  data: RejectAssistantProposal410
+  status: 410
+}
+
+export type rejectAssistantProposalResponse422 = {
+  data: RejectAssistantProposal422
+  status: 422
+}
+
+export type rejectAssistantProposalResponse500 = {
+  data: RejectAssistantProposal500
+  status: 500
+}
+
+export type rejectAssistantProposalResponse503 = {
+  data: RejectAssistantProposal503
+  status: 503
+}
+
+export type rejectAssistantProposalResponseSuccess = (rejectAssistantProposalResponse200) & {
+  headers: Headers;
+};
+export type rejectAssistantProposalResponseError = (rejectAssistantProposalResponse400 | rejectAssistantProposalResponse401 | rejectAssistantProposalResponse404 | rejectAssistantProposalResponse409 | rejectAssistantProposalResponse410 | rejectAssistantProposalResponse422 | rejectAssistantProposalResponse500 | rejectAssistantProposalResponse503) & {
+  headers: Headers;
+};
+
+export type rejectAssistantProposalResponse = (rejectAssistantProposalResponseSuccess | rejectAssistantProposalResponseError)
+
+export const getRejectAssistantProposalUrl = (id: string,) => {
+
+
+
+
+  return `/api/assistant/proposals/${id}/reject`
+}
+
+export const rejectAssistantProposal = async (id: string,
+    rejectAssistantProposalBody: RejectAssistantProposalBody, options?: RequestInit): Promise<rejectAssistantProposalResponse> => {
+
+  const res = await fetch(getRejectAssistantProposalUrl(id),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', rejectAssistantProposalBody, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: rejectAssistantProposalResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as rejectAssistantProposalResponse
 }

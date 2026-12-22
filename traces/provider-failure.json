@@ -1,0 +1,15 @@
+{
+  "source": "Genuine OpenAI provider probe during assistant implementation; sanitized failure metadata only",
+  "requestedModel": "gpt-6.1-terra",
+  "provider": "OpenAI Responses API via AI SDK",
+  "request": { "message": "Read the restaurant settings." },
+  "observedError": {
+    "name": "AI_APICallError",
+    "status": 429,
+    "code": "credit_balance_exhausted",
+    "message": "You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/."
+  },
+  "businessMutationsExecuted": false,
+  "verification": "This proves an observed provider failure, not successful model diagnosis, proposal generation, clarification, or mutation.",
+  "remaining": "Successful real-model evaluation and the required diagnosis, confirmed-mutation and clarification/failure trace set remain pending. The user explicitly deferred successful real-model verification."
+}

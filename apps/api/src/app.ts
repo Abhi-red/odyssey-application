@@ -7,17 +7,32 @@ import {
   type Clock,
 } from '@odyssey/domain';
 import { registerOrderingRoutes } from './ordering-routes';
+import { registerAssistantRoutes } from './assistant-routes';
+import {
+  createAssistantService,
+  type AssistantModelAdapter,
+} from '@odyssey/assistant';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
 export type ApiEnvironment = {
-  Bindings: { DATABASE_URL?: string };
+  Bindings: {
+    DATABASE_URL?: string;
+    OPENAI_API_KEY?: string;
+    OPENAI_MODEL?: string;
+  };
   Variables: {
     ordering: ReturnType<typeof createOrderingService>;
     restaurantScope: { restaurantId: string };
+    assistant: ReturnType<typeof createAssistantService>;
   };
 };
 
 export function createApp(
-  options: { pool?: DatabasePool; clock?: Clock } = {},
+  options: {
+    pool?: DatabasePool;
+    clock?: Clock;
+    assistantModel?: AssistantModelAdapter;
+  } = {},
 ) {
   const api = new OpenAPIHono<ApiEnvironment>({
     defaultHook: (result, context) => {
@@ -62,7 +77,7 @@ export function createApp(
             ...(error.details === undefined ? {} : { details: error.details }),
           },
         },
-        error.status as 400 | 401 | 403 | 404 | 409 | 422,
+        error.status as ContentfulStatusCode,
       );
     console.error('Unhandled API error', error.name);
     return context.json(
@@ -108,6 +123,26 @@ export function createApp(
       });
       context.set('restaurantScope', await ordering.authenticate(match[1]));
       context.set('ordering', ordering);
+      if (context.req.path.startsWith('/api/assistant/')) {
+        context.set(
+          'assistant',
+          createAssistantService({
+            pool,
+            ...(options.clock ? { clock: options.clock } : {}),
+            ...(options.assistantModel
+              ? { modelAdapter: options.assistantModel }
+              : {}),
+            modelConfig: {
+              ...(context.env?.OPENAI_API_KEY
+                ? { apiKey: context.env.OPENAI_API_KEY }
+                : {}),
+              ...(context.env?.OPENAI_MODEL
+                ? { model: context.env.OPENAI_MODEL }
+                : {}),
+            },
+          }),
+        );
+      }
       await next();
     } finally {
       if (!options.pool) await pool.end();
@@ -174,6 +209,7 @@ export function createApp(
     },
   );
   registerOrderingRoutes(api);
+  registerAssistantRoutes(api);
   api.doc31('/openapi.json', openApiConfig);
   api.notFound((context) =>
     context.json(

@@ -1,0 +1,21 @@
+{
+  "name": "@odyssey/assistant",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@odyssey/db": "workspace:*",
+    "@odyssey/domain": "workspace:*",
+    "ai": "7.1.17",
+    "@ai-sdk/openai": "4.0.143",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

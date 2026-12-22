@@ -30,6 +30,7 @@ for (const file of [
   'apps/web/package.json',
   'packages/db/package.json',
   'packages/domain/package.json',
+  'packages/assistant/package.json',
   'packages/api-client/package.json',
 ]) {
   const manifest = JSON.parse(readFileSync(file, 'utf8'));
