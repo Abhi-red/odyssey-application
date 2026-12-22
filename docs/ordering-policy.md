@@ -1,6 +1,6 @@
 # Ordering policy
 
-This records the implemented ordering policy, reviewed against current source and passing real-PostgreSQL ordering tests reported by the coordinator. The [assignment](../backend_ai_agent_assignment_odyssey_v2.md) governs requirements. These choices resolve unspecified details; they do not establish correctness by themselves. The current slice covers ordering and concurrent updates; assistant capabilities remain unfinished.
+This records the implemented ordering policy, reviewed against current source and passing real-PostgreSQL ordering tests reported by the coordinator. The [assignment](../backend_ai_agent_assignment_odyssey_v2.md) governs requirements. These choices resolve unspecified details; they do not establish correctness by themselves. Ordering and the concurrent-updates challenge are implemented; assistant capabilities and genuine Anthropic traces are also supplied. See assistant-verification.md for model evidence and concurrency-verification.md for the dedicated challenge audit.
 
 ## Eligibility and time
 

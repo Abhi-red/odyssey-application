@@ -198,13 +198,35 @@ export function createAssistantService({
       }
       const ordering = createOrderingService({ pool, clock, transaction: tx });
       const payload = proposal.payload;
-      const outcome =
-        'patch' in payload
-          ? await ordering.updateSettings(scope, payload)
-          : await ordering.actOnOrder(scope, payload.orderId, {
+      let outcome: unknown;
+      try {
+        outcome =
+          'patch' in payload
+            ? await ordering.updateSettings(scope, payload)
+            : await ordering.actOnOrder(scope, payload.orderId, {
+                expectedVersion: payload.expectedVersion,
+                action: payload.action,
+              });
+      } catch (error) {
+        if (error instanceof DomainError && error.code === 'VERSION_CONFLICT') {
+          throw new DomainError(
+            'VERSION_CONFLICT',
+            'State changed since this proposal was prepared; create and confirm a new proposal',
+            409,
+            {
+              ...(typeof error.details === 'object' && error.details !== null
+                ? error.details
+                : {}),
+              proposalId,
               expectedVersion: payload.expectedVersion,
-              action: payload.action,
-            });
+              requiresNewProposal: true,
+              action:
+                'Refresh the current state, create and review a new proposal, then confirm that new proposal',
+            },
+          );
+        }
+        throw error;
+      }
       const [updated] = await tx
         .update(assistantProposals)
         .set({ status: 'applied', outcome })

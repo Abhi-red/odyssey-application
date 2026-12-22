@@ -396,10 +396,17 @@ describe('credential-free assistant authority, proposals and outcomes', () => {
   test('stale settings proposals conflict and a fresh proposal requires its own confirmation', async () => {
     const { service, proposal } = await proposedSettings();
     const winner = await patch({ deliveryFeeCents: 222 });
-    await error(
+    await expect(
       service.confirm(scope, proposal.id, { confirmed: true }),
-      'VERSION_CONFLICT',
-    );
+    ).rejects.toMatchObject({
+      code: 'VERSION_CONFLICT',
+      details: {
+        currentVersion: winner.version,
+        proposalId: proposal.id,
+        requiresNewProposal: true,
+        action: expect.stringMatching(/new proposal/i),
+      },
+    });
     expect(await ordering.getSettings(scope)).toEqual(winner);
     expect(await service.getProposal(scope, proposal.id)).toMatchObject({
       status: 'pending',
@@ -468,10 +475,17 @@ describe('credential-free assistant authority, proposals and outcomes', () => {
       action: 'accept',
     });
     const winner = await ordering.getOrder(scope, order.id);
-    await error(
+    await expect(
       service.confirm(scope, result.proposals[0]!.id, { confirmed: true }),
-      'VERSION_CONFLICT',
-    );
+    ).rejects.toMatchObject({
+      code: 'VERSION_CONFLICT',
+      details: {
+        currentVersion: winner.version,
+        proposalId: result.proposals[0]!.id,
+        requiresNewProposal: true,
+        action: expect.stringMatching(/new proposal/i),
+      },
+    });
     expect(await ordering.getOrder(scope, order.id)).toEqual(winner);
   });
 
@@ -678,6 +692,158 @@ describe('credential-free assistant authority, proposals and outcomes', () => {
     expect(model.calls.length).toBeGreaterThan(0);
     expect(await ordering.getSettings(scope)).toEqual(before);
   });
+
+  test.each(['settings', 'order_action'] as const)(
+    'assistant confirmation competes with a manual HTTP %s update from the same observed version',
+    async (type) => {
+      const initialOrder = await pendingOrder();
+      const beforeSettings = await ordering.getSettings(scope);
+      const model =
+        type === 'settings'
+          ? settingsModel()
+          : new ScriptedModel([
+              tool('propose_order_action', {
+                orderId: initialOrder.id,
+                action: 'cancel',
+              }),
+            ]);
+      const assistantService = assistant(model);
+      const proposed = await assistantService.run(scope, {
+        message: 'Prepare the requested mutation for review.',
+      });
+      const proposal = proposed.proposals[0]!;
+      const peerDb = orderingDatabase();
+      try {
+        const left = createApp({ pool, clock });
+        const right = createApp({ pool: peerDb.pool, clock });
+        const headers = {
+          authorization: 'Bearer demo-restaurant-one',
+          'content-type': 'application/json',
+        };
+        const observedVersion =
+          type === 'settings' ? beforeSettings.version : initialOrder.version;
+        expect(proposal.payload.expectedVersion).toBe(observedVersion);
+        const observed = await right.request(
+          type === 'settings'
+            ? '/api/settings'
+            : `/api/orders/${initialOrder.id}`,
+          { headers },
+        );
+        expect(await observed.json()).toEqual(
+          type === 'settings' ? beforeSettings : initialOrder,
+        );
+        const responses = await Promise.all([
+          left.request(`/api/assistant/proposals/${proposal.id}/confirm`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ confirmed: true }),
+          }),
+          right.request(
+            type === 'settings'
+              ? '/api/settings'
+              : `/api/orders/${initialOrder.id}/actions`,
+            {
+              method: type === 'settings' ? 'PATCH' : 'POST',
+              headers,
+              body: JSON.stringify(
+                type === 'settings'
+                  ? {
+                      expectedVersion: observedVersion,
+                      patch: {
+                        deliveryFeeCents: 444,
+                        pickupMinimumSubtotalCents: 4,
+                      },
+                    }
+                  : { expectedVersion: observedVersion, action: 'accept' },
+              ),
+            },
+          ),
+        ]);
+        expect(responses.map((response) => response.status).sort()).toEqual([
+          200, 409,
+        ]);
+        const assistantWon = responses[0]!.status === 200;
+        expect(
+          await responses.find((response) => response.status === 409)!.json(),
+        ).toMatchObject({
+          error: {
+            code: 'VERSION_CONFLICT',
+            details: {
+              currentVersion: observedVersion + 1,
+              action: expect.stringMatching(
+                assistantWon ? /refresh/i : /new proposal/i,
+              ),
+              ...(assistantWon
+                ? {}
+                : { proposalId: proposal.id, requiresNewProposal: true }),
+            },
+          },
+        });
+        const persistedProposal = await assistantService.getProposal(
+          scope,
+          proposal.id,
+        );
+        expect(persistedProposal).toMatchObject({
+          status: assistantWon ? 'applied' : 'pending',
+          outcome: assistantWon ? expect.anything() : null,
+        });
+        expect({
+          ...persistedProposal,
+          status: 'pending',
+          outcome: null,
+        }).toEqual(proposal);
+        const settings = await ordering.getSettings(scope);
+        const currentOrder = await ordering.getOrder(scope, initialOrder.id);
+        if (type === 'settings') {
+          expect(settings).toEqual({
+            ...beforeSettings,
+            ...(assistantWon
+              ? { deliveryMinimumSubtotalCents: 2000, deliveryFeeCents: 350 }
+              : { deliveryFeeCents: 444, pickupMinimumSubtotalCents: 4 }),
+            version: beforeSettings.version + 1,
+          });
+          expect(currentOrder).toEqual(initialOrder);
+        } else {
+          const status = assistantWon ? 'cancelled' : 'accepted';
+          expect(currentOrder).toEqual({
+            ...initialOrder,
+            status,
+            version: initialOrder.version + 1,
+            history: [
+              ...initialOrder.history,
+              expect.objectContaining({
+                action: assistantWon ? 'cancel' : 'accept',
+                fromStatus: initialOrder.status,
+                toStatus: status,
+                version: initialOrder.version + 1,
+              }),
+            ],
+          });
+          expect(settings).toEqual(beforeSettings);
+        }
+        if (assistantWon) {
+          expect(
+            await assistantService.confirm(scope, proposal.id, {
+              confirmed: true,
+            }),
+          ).toEqual(persistedProposal);
+        } else {
+          await expect(
+            assistantService.confirm(scope, proposal.id, { confirmed: true }),
+          ).rejects.toMatchObject({
+            code: 'VERSION_CONFLICT',
+            details: { requiresNewProposal: true },
+          });
+        }
+        expect(await ordering.getSettings(scope)).toEqual(settings);
+        expect(await ordering.getOrder(scope, initialOrder.id)).toEqual(
+          currentOrder,
+        );
+      } finally {
+        await peerDb.pool.end();
+      }
+    },
+  );
 
   test('simultaneous confirmations from distinct DB pools apply one exact mutation', async () => {
     const before = await ordering.getSettings(scope);

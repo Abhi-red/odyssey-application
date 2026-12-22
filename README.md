@@ -4,7 +4,7 @@
 
 A configurable restaurant ordering backend and AI operations assistant with a
 minimal operator panel. Ordering and assistant orchestration are implemented;
-genuine Anthropic evaluation passed with claude-haiku-5-5 and sanitized traces are supplied. Current checks pass 87 tests, type/lint/format checks and both builds.
+genuine Anthropic evaluation passed with claude-haiku-5-5 and sanitized traces are supplied. Current checks pass 91 tests, type/lint/format checks and both builds.
 
 ## Install and run
 
@@ -143,5 +143,5 @@ model/tool deadline, and bounded PostgreSQL lock/statement waits.
 
 See [ordering policies](docs/ordering-policy.md), [API examples](docs/ordering-api-examples.md),
 [engineering note](docs/engineering-note.md), and [requirements evidence](docs/requirements-matrix.md).
-Assistant tool boundaries and remaining evidence are in [assistant policy](docs/assistant-policy.md).
+Assistant tool boundaries are in [assistant policy](docs/assistant-policy.md); the selected advanced challenge is audited in [concurrency verification](docs/concurrency-verification.md).
 Team roles and review gates are recorded in [AGENTS.md](AGENTS.md).
