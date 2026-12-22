@@ -1,0 +1,29 @@
+{
+  "environment": {
+    "provider": "Anthropic Messages API via AI SDK",
+    "model": "claude-haiku-5-5",
+    "clock": "2026-12-22T12:00:00.000Z",
+    "database": "isolated local odyssey_test",
+    "recordedAt": "2026-12-22T15:27:28.028Z"
+  },
+  "request": "Set the minimum to 20.",
+  "result": {
+    "conversationId": "c7ff4833-9e51-4bbf-9d81-729708e4d5a4",
+    "proposals": [],
+    "trace": [
+      {
+        "toolCallId": "toolu_017S8ifRzXGRzgz4eqVC51J7",
+        "toolName": "ask_clarification",
+        "input": {
+          "question": "Which minimum should I set to €20: the delivery minimum subtotal or the pickup minimum subtotal? (Or both?)"
+        },
+        "output": {
+          "question": "Which minimum should I set to €20: the delivery minimum subtotal or the pickup minimum subtotal? (Or both?)"
+        },
+        "status": "ok"
+      }
+    ],
+    "reply": "Which minimum should I set to €20: the delivery minimum subtotal or the pickup minimum subtotal? (Or both?)",
+    "status": "clarification"
+  }
+}

@@ -30,7 +30,8 @@
     "stack:check": "node scripts/doctor.mjs",
     "smoke": "node scripts/smoke-browser.mjs",
     "db:seed": "pnpm --filter @odyssey/db seed",
-    "test:browser": "node scripts/test-browser.mjs"
+    "test:browser": "node scripts/test-browser.mjs",
+    "assistant:demo": "tsx scripts/assistant-demo.ts"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.13.2",

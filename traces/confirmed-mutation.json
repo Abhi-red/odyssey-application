@@ -1,0 +1,292 @@
+{
+  "environment": {
+    "provider": "Anthropic Messages API via AI SDK",
+    "model": "claude-haiku-5-5",
+    "clock": "2026-12-22T12:00:00.000Z",
+    "database": "isolated local odyssey_test",
+    "recordedAt": "2026-12-22T15:27:28.028Z"
+  },
+  "request": "Set the delivery minimum to €20 and the fee to €3.50. Leave pickup unchanged.",
+  "result": {
+    "conversationId": "4c5b125e-beb7-4c25-b649-dd6c6f055b31",
+    "proposals": [
+      {
+        "id": "1edab0ed-a2c4-46d4-8a98-1c8c14b8d27f",
+        "restaurantId": "11111111-1111-4111-8111-111111111111",
+        "conversationId": "4c5b125e-beb7-4c25-b649-dd6c6f055b31",
+        "type": "settings",
+        "payload": {
+          "patch": {
+            "deliveryFeeCents": 350,
+            "deliveryMinimumSubtotalCents": 2000
+          },
+          "expectedVersion": 12
+        },
+        "summary": {
+          "after": {
+            "deliveryFeeCents": 350,
+            "deliveryMinimumSubtotalCents": 2000
+          },
+          "before": {
+            "deliveryFeeCents": 100,
+            "deliveryMinimumSubtotalCents": 1500
+          },
+          "description": "Apply only the displayed settings changes"
+        },
+        "status": "pending",
+        "outcome": null,
+        "createdAt": "2026-12-22T12:00:00.000Z",
+        "expiresAt": "2026-12-22T12:10:00.000Z"
+      }
+    ],
+    "trace": [
+      {
+        "toolCallId": "toolu_01WnLaESGG55odUB8gzXW2Ds",
+        "toolName": "read_settings",
+        "input": {},
+        "output": {
+          "timezone": "UTC",
+          "autoAccept": false,
+          "openingHours": {
+            "fri": {
+              "open": "09:00",
+              "close": "22:00"
+            },
+            "mon": {
+              "open": "09:00",
+              "close": "22:00"
+            },
+            "sat": {
+              "open": "09:00",
+              "close": "22:00"
+            },
+            "sun": {
+              "open": "09:00",
+              "close": "22:00"
+            },
+            "thu": {
+              "open": "09:00",
+              "close": "22:00"
+            },
+            "tue": {
+              "open": "09:00",
+              "close": "22:00"
+            },
+            "wed": {
+              "open": "09:00",
+              "close": "22:00"
+            }
+          },
+          "pickupEnabled": true,
+          "acceptingOrders": true,
+          "deliveryEnabled": false,
+          "deliveryFeeCents": 100,
+          "preparationTimeMinutes": 10,
+          "pickupMinimumSubtotalCents": 500,
+          "deliveryMinimumSubtotalCents": 1500,
+          "version": 12
+        },
+        "status": "ok"
+      },
+      {
+        "toolCallId": "toolu_01MBTYg9tTSGBxjfbQQq6gAA",
+        "toolName": "propose_settings",
+        "input": {
+          "patch": {
+            "deliveryMinimumSubtotalCents": 2000,
+            "deliveryFeeCents": 350
+          }
+        },
+        "output": {
+          "id": "1edab0ed-a2c4-46d4-8a98-1c8c14b8d27f",
+          "restaurantId": "11111111-1111-4111-8111-111111111111",
+          "conversationId": "4c5b125e-beb7-4c25-b649-dd6c6f055b31",
+          "type": "settings",
+          "payload": {
+            "patch": {
+              "deliveryFeeCents": 350,
+              "deliveryMinimumSubtotalCents": 2000
+            },
+            "expectedVersion": 12
+          },
+          "summary": {
+            "after": {
+              "deliveryFeeCents": 350,
+              "deliveryMinimumSubtotalCents": 2000
+            },
+            "before": {
+              "deliveryFeeCents": 100,
+              "deliveryMinimumSubtotalCents": 1500
+            },
+            "description": "Apply only the displayed settings changes"
+          },
+          "status": "pending",
+          "outcome": null,
+          "createdAt": "2026-12-22T12:00:00.000Z",
+          "expiresAt": "2026-12-22T12:10:00.000Z"
+        },
+        "status": "ok"
+      }
+    ],
+    "reply": "Review the specific proposed changes below. Explicit operator confirmation is required; no business change has been applied.",
+    "status": "confirmation_required"
+  },
+  "operatorConfirmation": {
+    "source": "explicit --confirm-demo fixture harness",
+    "exactPayloadChecked": true,
+    "confirmed": true
+  },
+  "operation": {
+    "id": "1edab0ed-a2c4-46d4-8a98-1c8c14b8d27f",
+    "restaurantId": "11111111-1111-4111-8111-111111111111",
+    "conversationId": "4c5b125e-beb7-4c25-b649-dd6c6f055b31",
+    "type": "settings",
+    "payload": {
+      "patch": {
+        "deliveryFeeCents": 350,
+        "deliveryMinimumSubtotalCents": 2000
+      },
+      "expectedVersion": 12
+    },
+    "summary": {
+      "after": {
+        "deliveryFeeCents": 350,
+        "deliveryMinimumSubtotalCents": 2000
+      },
+      "before": {
+        "deliveryFeeCents": 100,
+        "deliveryMinimumSubtotalCents": 1500
+      },
+      "description": "Apply only the displayed settings changes"
+    },
+    "status": "applied",
+    "outcome": {
+      "version": 13,
+      "timezone": "UTC",
+      "autoAccept": false,
+      "openingHours": {
+        "fri": {
+          "open": "09:00",
+          "close": "22:00"
+        },
+        "mon": {
+          "open": "09:00",
+          "close": "22:00"
+        },
+        "sat": {
+          "open": "09:00",
+          "close": "22:00"
+        },
+        "sun": {
+          "open": "09:00",
+          "close": "22:00"
+        },
+        "thu": {
+          "open": "09:00",
+          "close": "22:00"
+        },
+        "tue": {
+          "open": "09:00",
+          "close": "22:00"
+        },
+        "wed": {
+          "open": "09:00",
+          "close": "22:00"
+        }
+      },
+      "pickupEnabled": true,
+      "acceptingOrders": true,
+      "deliveryEnabled": false,
+      "deliveryFeeCents": 350,
+      "preparationTimeMinutes": 10,
+      "pickupMinimumSubtotalCents": 500,
+      "deliveryMinimumSubtotalCents": 2000
+    },
+    "createdAt": "2026-12-22T12:00:00.000Z",
+    "expiresAt": "2026-12-22T12:10:00.000Z"
+  },
+  "before": {
+    "timezone": "UTC",
+    "autoAccept": false,
+    "openingHours": {
+      "fri": {
+        "open": "09:00",
+        "close": "22:00"
+      },
+      "mon": {
+        "open": "09:00",
+        "close": "22:00"
+      },
+      "sat": {
+        "open": "09:00",
+        "close": "22:00"
+      },
+      "sun": {
+        "open": "09:00",
+        "close": "22:00"
+      },
+      "thu": {
+        "open": "09:00",
+        "close": "22:00"
+      },
+      "tue": {
+        "open": "09:00",
+        "close": "22:00"
+      },
+      "wed": {
+        "open": "09:00",
+        "close": "22:00"
+      }
+    },
+    "pickupEnabled": true,
+    "acceptingOrders": true,
+    "deliveryEnabled": false,
+    "deliveryFeeCents": 100,
+    "preparationTimeMinutes": 10,
+    "pickupMinimumSubtotalCents": 500,
+    "deliveryMinimumSubtotalCents": 1500,
+    "version": 12
+  },
+  "after": {
+    "timezone": "UTC",
+    "autoAccept": false,
+    "openingHours": {
+      "fri": {
+        "open": "09:00",
+        "close": "22:00"
+      },
+      "mon": {
+        "open": "09:00",
+        "close": "22:00"
+      },
+      "sat": {
+        "open": "09:00",
+        "close": "22:00"
+      },
+      "sun": {
+        "open": "09:00",
+        "close": "22:00"
+      },
+      "thu": {
+        "open": "09:00",
+        "close": "22:00"
+      },
+      "tue": {
+        "open": "09:00",
+        "close": "22:00"
+      },
+      "wed": {
+        "open": "09:00",
+        "close": "22:00"
+      }
+    },
+    "pickupEnabled": true,
+    "acceptingOrders": true,
+    "deliveryEnabled": false,
+    "deliveryFeeCents": 350,
+    "preparationTimeMinutes": 10,
+    "pickupMinimumSubtotalCents": 500,
+    "deliveryMinimumSubtotalCents": 2000,
+    "version": 13
+  }
+}

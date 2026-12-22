@@ -33,6 +33,7 @@ import { auth, read } from './api';
 import { SettingsPanel } from './settings-panel';
 import { OrdersPanel } from './orders-panel';
 import { MenuPanel } from './menu-panel';
+import { AssistantPanel } from './assistant-panel';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
@@ -116,6 +117,7 @@ function Dashboard({ token }: { token: string }) {
           <Tabs.Tab value="orders">Orders</Tabs.Tab>
           <Tabs.Tab value="settings">Settings</Tabs.Tab>
           <Tabs.Tab value="menu">Menu</Tabs.Tab>
+          <Tabs.Tab value="assistant">Assistant</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="orders">
           <OrdersPanel
@@ -137,6 +139,9 @@ function Dashboard({ token }: { token: string }) {
         </Tabs.Panel>
         <Tabs.Panel value="menu">
           <MenuPanel items={menu.data} token={token} refresh={refresh} />
+        </Tabs.Panel>
+        <Tabs.Panel value="assistant">
+          <AssistantPanel token={token} refresh={refresh} />
         </Tabs.Panel>
       </Tabs>
     </Stack>
